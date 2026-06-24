@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SwaAIp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#46c8ca; --teal-deep:#2ba6a4; --teal-dark:#1f7f7e;
+    --indigo:#3b2bb5; --indigo-deep:#2a1d8c;
+    --red:#e5402a; --red-deep:#c9341f;
+    --ink:#16263a; --muted:#6c7d8c; --line:#e7eef0;
+    --cloud:#ffffff; --mist:#f4fbfb;
+    --ok:#2ba6a4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 18% -10%, #74e0e1 0%, transparent 58%),
+      linear-gradient(160deg,#53d3d8 0%, #3bb9bb 55%, #2ba6a4 100%);
+    min-height:100%; display:flex; align-items:center; justify-content:center; padding:22px 12px;
+  }
+  .wordmark{font-family:'Fredoka',sans-serif; font-weight:600; letter-spacing:-1px}
+  .ai{color:#ec6646}
+  .dchips{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 14px}
+  .dchip{font-size:12px; font-weight:600; padding:7px 12px; border-radius:999px; background:#eef2f4; color:var(--ink); cursor:pointer; border:2px solid transparent; user-select:none}
+  .dchip.on{background:#ede9ff; border-color:var(--indigo); color:var(--indigo)}
+  .plabel{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:4px}
+  .matchbadge{position:absolute; top:12px; right:12px; color:#fff; font-weight:700; font-size:12.5px; padding:5px 11px; border-radius:999px; z-index:3; box-shadow:0 5px 14px -5px rgba(0,0,0,.5)}
+  .mb-row{display:flex; align-items:center; gap:8px; font-size:13px; margin:5px 0}
+  .mb-dot{width:18px; height:18px; border-radius:50%; flex:none; display:grid; place-items:center; color:#fff; font-size:11px; font-weight:700}
+  .rswitch{display:flex; gap:8px; margin:6px 0}
+  .rsw{flex:1; border:2px solid var(--line); background:#fff; color:var(--ink); font-weight:600; font-size:13px; border-radius:12px; padding:11px 6px; cursor:pointer; font-family:'Inter'}
+  .rsw.on{background:var(--indigo); color:#fff; border-color:var(--indigo)}
+
+  .phone{
+    width:100%; max-width:392px; height:min(852px,calc(100vh - 44px));
+    background:var(--mist); border-radius:44px; position:relative; overflow:hidden;
+    box-shadow:0 44px 84px -30px rgba(15,40,55,.55), 0 0 0 10px #0e2233, 0 0 0 11px #16344a;
+    display:flex; flex-direction:column;
+  }
+  .notch{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:120px; height:26px; background:#0e2233; border-radius:0 0 16px 16px; z-index:60}
+  .screen{flex:1; position:relative; overflow:hidden}
+  .view{position:absolute; inset:0; display:none; flex-direction:column; animation:fade .35s ease}
+  .view.active{display:flex}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+  .btn{border:0; cursor:pointer; font-family:'Inter'; font-weight:600; font-size:16px; border-radius:16px; padding:16px 22px; width:100%; transition:transform .12s, background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--indigo); color:#fff}
+  .btn-primary:hover{background:var(--indigo-deep)}
+  .btn-light{background:#fff; color:var(--indigo)}
+  .btn-red{background:var(--red); color:#fff}
+  .btn-red:hover{background:var(--red-deep)}
+  .btn-ghost{background:transparent; color:#eafcfc; font-weight:500}
+
+  /* ---------- LANDING ---------- */
+  #view-landing{background:radial-gradient(700px 380px at 80% 8%, #6fdedf 0%, transparent 55%), linear-gradient(165deg,#53d3d8,#36b6b8); align-items:center; justify-content:center; text-align:center; padding:40px 30px}
+  #view-landing .logo{font-size:66px; color:#fff; line-height:1}
+  #view-landing .sub{color:#eafcfc; font-weight:500; font-size:15px; margin-top:4px}
+  #view-landing .pay{font-family:'Fredoka'; font-weight:600; color:#fff; font-size:21px; line-height:1.25; max-width:280px; margin:30px 0 6px; text-shadow:0 2px 6px rgba(8,60,62,.25)}
+  #view-landing p.lead{font-size:14px; color:#effdfd; max-width:270px; margin:0 0 26px; line-height:1.5}
+  #view-landing .btn{max-width:262px}
+  .splash-art{position:relative; width:252px; height:158px; margin:22px 0 4px}
+  .splash-art .crowd{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+  .fig{animation:cheer 1.6s ease-in-out infinite; transform-box:fill-box}
+  @keyframes cheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @media (prefers-reduced-motion:reduce){.fig{animation:none}}
+  .bubble{position:absolute; background:#fff; border-radius:15px 15px 15px 4px; padding:8px 14px; font-family:'Fredoka'; font-weight:600; font-size:15px; box-shadow:0 12px 26px -10px rgba(12,40,50,.5); z-index:2; animation:bob 3.2s ease-in-out infinite}
+  .bubble.k{color:var(--red); left:-4px; top:-6px; --r:-8deg; transform:rotate(-8deg)}
+  .bubble.m{color:var(--teal-deep); right:-4px; top:18px; --r:8deg; transform:rotate(8deg); animation-delay:.5s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0))}50%{transform:translateY(-8px) rotate(var(--r,0))}}
+
+  /* ---------- GROEPSCODE ---------- */
+  .pad{padding:50px 24px 22px}
+  .minimark{font-family:'Fredoka';font-weight:600;letter-spacing:-1px;font-size:22px;color:var(--indigo)}
+  .h1{font-family:'Fredoka'; font-weight:600; font-size:27px; line-height:1.15; margin:10px 0 6px}
+  .lede{color:var(--muted); font-size:14.5px; line-height:1.5; margin-bottom:20px}
+  .code-in{width:100%; text-align:center; letter-spacing:6px; font-family:'Fredoka'; font-weight:600; font-size:26px; color:var(--ink); border:2px solid var(--line); border-radius:16px; padding:18px 12px; text-transform:uppercase; background:#fff}
+  .code-in:focus{outline:none; border-color:var(--indigo)}
+  .hint{font-size:12.5px; color:var(--muted); text-align:center; margin:14px 0 0; line-height:1.5}
+  .hint a{color:var(--red); font-weight:600; text-decoration:none}
+  .spacer{flex:1}
+
+  /* ---------- ROL ---------- */
+  .rolecard{background:#fff; border:2px solid var(--line); border-radius:20px; padding:18px; cursor:pointer; margin-bottom:13px; transition:.18s; display:flex; gap:14px; align-items:center}
+  .rolecard:hover{border-color:#cfeaea}
+  .rolecard .ic{flex:none; width:52px;height:52px;border-radius:15px; display:grid;place-items:center; font-size:25px; background:#eafafa}
+  .rolecard h3{margin:0 0 3px; font-family:'Fredoka'; font-weight:600; font-size:17px}
+  .rolecard p{margin:0; font-size:13px; color:var(--muted); line-height:1.4}
+  .rolecard .arrow{margin-left:auto; color:var(--indigo); font-size:22px; flex:none}
+  .rolecard.med .ic{background:#e7f7f7} .rolecard.man .ic{background:#efeaff}
+
+  /* ---------- APP SHELL ---------- */
+  .app-shell{position:absolute; inset:0; display:none; flex-direction:column}
+  .app-shell.active{display:flex}
+  .pane{display:none; flex-direction:column; flex:1; min-height:0}
+  .pane.active{display:flex}
+
+  .topbar{padding:44px 20px 10px; display:flex; align-items:center; justify-content:space-between; background:var(--mist)}
+  .topbar .wordmark{font-size:25px; color:var(--indigo)}
+  .group-pill{display:inline-flex; align-items:center; gap:6px; background:#efeaff; color:var(--indigo); font-size:11.5px; font-weight:600; padding:6px 11px; border-radius:999px}
+  .group-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--indigo)}
+
+  /* ---------- DECK ---------- */
+  .deck-wrap{flex:1; display:flex; flex-direction:column; padding:6px 16px 0; min-height:0}
+  .deck{position:relative; flex:1; min-height:0}
+  .card{position:absolute; inset:6px 2px; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 24px 50px -24px rgba(15,40,55,.5); display:flex; flex-direction:column; will-change:transform; touch-action:none}
+  .deck .card:not(:last-child){pointer-events:none}
+  .card .cover{height:120px; flex:none; position:relative; display:flex; align-items:flex-end; padding:12px; overflow:hidden}
+  .card .cover .city{position:absolute; inset:0; opacity:.9}
+  .card .cover .badge-av{position:absolute; right:14px; bottom:-22px; width:58px;height:58px;border-radius:18px; border:3px solid #fff; display:grid;place-items:center; color:#fff; font-family:'Fredoka'; font-weight:600; font-size:24px; box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+  .card .body{padding:16px 16px 0; overflow:auto; flex:1}
+  .card h2{font-family:'Fredoka'; font-weight:600; font-size:20px; margin:0 0 5px; line-height:1.15}
+  .card .place{color:var(--red); font-weight:700; font-size:14px; margin:0 0 2px}
+  .card .inzet{color:var(--muted); font-size:13px; margin:0 0 12px}
+  .card p.desc{font-size:13.4px; line-height:1.55; color:#33475a; margin:0 0 12px}
+  .card .ask{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:0 0 7px}
+  .skills{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px}
+  .skill{font-size:12px; background:#f1f4f6; color:#3a4a59; padding:5px 10px; border-radius:8px}
+  .card .details-btn{margin:0 16px 14px; flex:none; background:var(--indigo); color:#fff; border:0; border-radius:14px; padding:13px; font-family:'Inter'; font-weight:600; font-size:14.5px; cursor:pointer}
+  .stamp{position:absolute; top:18px; font-family:'Fredoka'; font-weight:700; font-size:24px; padding:6px 14px; border:4px solid; border-radius:12px; opacity:0; z-index:5}
+  .stamp.like{left:16px; color:var(--ok); border-color:var(--ok); transform:rotate(-12deg)}
+  .stamp.nope{right:16px; color:var(--red); border-color:var(--red); transform:rotate(12deg)}
+
+  /* split action bar */
+  .actionbar{flex:none; display:flex; height:74px; margin:12px 0 14px; border-radius:18px; overflow:hidden; box-shadow:0 14px 28px -16px rgba(15,40,55,.5)}
+  .actionbar button{flex:1; border:0; cursor:pointer; display:grid; place-items:center; transition:filter .15s}
+  .actionbar button:active{filter:brightness(.92)}
+  .act-no{background:var(--red)} .act-yes{background:var(--teal)}
+  .actionbar .circ{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.95); display:grid;place-items:center}
+  .actionbar svg{width:24px;height:24px; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+  .act-no svg{stroke:var(--red)} .act-yes svg{stroke:var(--teal-deep)}
+
+  .empty{position:absolute; inset:6px 2px; border-radius:22px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; color:var(--muted)}
+  .empty .big{font-family:'Fredoka'; font-weight:600; font-size:21px; color:var(--ink); margin-bottom:6px}
+
+  /* ---------- DETAIL SHEET ---------- */
+  #sheet{position:absolute; inset:0; z-index:70; display:none}
+  #sheet.show{display:block}
+  #sheet .scrim{position:absolute; inset:0; background:rgba(14,34,51,.45); animation:fade .25s}
+  #sheet .body{position:absolute; left:0; right:0; bottom:0; max-height:88%; background:#fff; border-radius:24px 24px 0 0; padding:8px 22px 22px; overflow:auto; animation:up .3s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  #sheet .grab{width:42px;height:5px;border-radius:3px;background:#dde6e8;margin:6px auto 14px}
+  #sheet h2{font-family:'Fredoka';font-weight:600;font-size:23px;margin:0 0 5px}
+  #sheet .place{color:var(--red);font-weight:700;margin:0 0 2px}
+  #sheet .inzet{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+  #sheet .row{display:flex;gap:10px;margin-bottom:14px}
+  #sheet .stat{flex:1;background:var(--mist);border-radius:14px;padding:11px 12px}
+  #sheet .stat .l{font-size:11px;color:var(--muted)} #sheet .stat .v{font-family:'Fredoka';font-weight:600;font-size:15px;margin-top:2px}
+  #sheet p.full{font-size:14px;line-height:1.6;color:#33475a;margin:0 0 16px}
+
+  /* ---------- MATCH ---------- */
+  #match{position:absolute; inset:0; z-index:80; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:36px; background:linear-gradient(165deg,#3b2bb5,#2ba6a4); color:#fff}
+  #match.show{display:flex; animation:fade .4s ease}
+  #match .mrow{display:flex; gap:14px; justify-content:center; margin-bottom:18px}
+  #match .bubble{position:static}
+  #match .mtitle{font-family:'Fredoka'; font-weight:700; font-size:46px; line-height:1; margin-bottom:8px}
+  #match .msub{font-size:15px; color:#eafbfb; max-width:260px; margin-bottom:26px; line-height:1.5}
+  #match .btn{max-width:262px}
+
+  /* ---------- MATCHES ---------- */
+  .listwrap{flex:1; overflow:auto; padding:6px 18px 18px}
+  .mitem{display:flex; gap:13px; align-items:center; background:#fff; border-radius:16px; padding:13px; margin-bottom:11px; box-shadow:0 12px 26px -22px rgba(15,40,55,.5)}
+  .mitem .av{flex:none; width:48px;height:48px;border-radius:14px; display:grid;place-items:center; color:#fff; font-family:'Fredoka'; font-weight:600; font-size:18px}
+  .mitem h4{margin:0 0 2px; font-size:14.5px; font-family:'Fredoka'; font-weight:600}
+  .mitem p{margin:0; font-size:12.4px; color:var(--muted)}
+  .mitem .tagm{margin-left:auto; flex:none; font-size:10.5px; font-weight:700; color:#fff; background:var(--teal-deep); padding:4px 9px; border-radius:999px}
+  .mitem.pending .tagm{color:var(--muted); background:#eef2f4}
+  .mitem.clickable{cursor:pointer}
+  .chatico{flex:none; font-size:16px; margin-left:8px}
+  #chat-screen{position:absolute; inset:0; background:#eef2f4; display:none; flex-direction:column; z-index:60}
+  #chat-screen.show{display:flex}
+  .chat-top{display:flex; align-items:center; gap:11px; padding:14px; background:#fff; border-bottom:1px solid var(--line)}
+  .chat-back{border:0; background:none; font-size:26px; line-height:1; color:var(--indigo); cursor:pointer; padding:0 2px}
+  .chat-top .av{flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:#fff; font-family:'Fredoka'; font-weight:600; font-size:16px}
+  .chat-name{font-family:'Fredoka'; font-weight:600; font-size:15px}
+  .chat-sub{font-size:11.5px; color:var(--muted)}
+  .chat-msgs{flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:8px}
+  .bubble-me{align-self:flex-end; background:var(--indigo); color:#fff; padding:9px 13px; border-radius:16px 16px 4px 16px; max-width:78%; font-size:13.8px; line-height:1.4}
+  .bubble-them{align-self:flex-start; background:#fff; color:var(--ink); padding:9px 13px; border-radius:16px 16px 16px 4px; max-width:78%; font-size:13.8px; line-height:1.4; box-shadow:0 3px 10px -6px rgba(0,0,0,.35)}
+  .chat-input{display:flex; gap:8px; padding:10px 12px; background:#fff; border-top:1px solid var(--line)}
+  .chat-input input{flex:1; border:2px solid var(--line); border-radius:20px; padding:10px 14px; font-family:'Inter'; font-size:14px}
+  .chat-input input:focus{outline:none; border-color:var(--indigo)}
+  .chat-input button{border:0; background:var(--indigo); color:#fff; font-weight:600; border-radius:20px; padding:0 16px; cursor:pointer; font-size:13.5px}
+
+  /* ---------- PROFIEL ---------- */
+  #pane-profiel{overflow:auto; background:var(--mist)}
+  .phead{background:linear-gradient(160deg,#3b2bb5,#2ba6a4); padding:50px 22px 24px; color:#fff; text-align:center; position:relative}
+  .pav{width:80px;height:80px;border-radius:24px; background:rgba(255,255,255,.18); display:grid;place-items:center; font-family:'Fredoka'; font-weight:600; font-size:32px; margin:0 auto 12px; position:relative; overflow:hidden; cursor:pointer; background-size:cover; background-position:center}
+  .pav input{display:none}
+  .pav-cam{position:absolute; right:-2px; bottom:-2px; width:26px;height:26px;border-radius:50%; background:#fff; display:grid;place-items:center; font-size:13px; box-shadow:0 4px 10px -3px rgba(0,0,0,.4)}
+  .phead h2{margin:0; font-family:'Fredoka'; font-weight:600; font-size:22px}
+  .phead p{margin:4px 0 0; font-size:13px; color:#eafbfb}
+  .pbody{padding:18px 20px 20px}
+  .stats{display:flex; gap:10px; margin-bottom:16px}
+  .stat3{flex:1; background:#fff; border-radius:16px; padding:13px 10px; text-align:center; box-shadow:0 10px 22px -20px rgba(15,40,55,.6)}
+  .stat3 .n{font-family:'Fredoka'; font-weight:700; font-size:23px; color:var(--indigo)}
+  .stat3 .l{font-size:10.5px; color:var(--muted); margin-top:2px}
+  .switch{display:flex; background:#fff; border-radius:14px; padding:5px; margin-bottom:16px; box-shadow:0 10px 22px -20px rgba(15,40,55,.6)}
+  .switch button{flex:1; border:0; background:none; cursor:pointer; padding:11px 6px; border-radius:10px; font-family:'Inter'; font-weight:600; font-size:13px; color:var(--muted)}
+  .switch button.on{background:var(--indigo); color:#fff}
+  .why{background:#fff; border-radius:18px; padding:16px 17px; box-shadow:0 12px 26px -22px rgba(15,40,55,.5)}
+  .why h3{margin:0 0 10px; font-family:'Fredoka'; font-weight:600; font-size:16px}
+  .why ul{margin:0;padding:0} .why li{list-style:none; display:flex; gap:10px; align-items:flex-start; font-size:13.3px; color:#33475a; margin-bottom:9px; line-height:1.45}
+  .why li .b{flex:none; width:20px;height:20px;border-radius:50%; background:#e7f7f7; color:var(--teal-deep); display:grid;place-items:center; font-size:12px; margin-top:1px}
+  .cta-card{margin-top:16px; background:var(--indigo); color:#fff; border-radius:18px; padding:16px 17px; font-size:13px; line-height:1.5}
+  .cta-card .wordmark{font-size:20px} .cta-card a{color:#ffd2c8; text-decoration:none; font-weight:600}
+
+  /* ---------- TABBAR ---------- */
+  .tabbar{flex:none; display:flex; background:#fff; border-top:1px solid var(--line); padding:8px 6px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -8px 24px -20px rgba(15,40,55,.5)}
+  .tab{flex:1; background:none; border:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; color:#9aabb6; font-size:10px; font-weight:600; white-space:nowrap}
+  .tab svg{width:23px;height:23px; stroke:#9aabb6; fill:none; stroke-width:2}
+  .tab.on{color:var(--indigo)} .tab.on svg{stroke:var(--indigo)}
+  .badge{position:absolute; transform:translate(13px,-7px); background:var(--red); color:#fff; font-size:10px; font-weight:700; min-width:17px; height:17px; border-radius:9px; display:grid; place-items:center; padding:0 4px; box-shadow:0 2px 6px -1px rgba(229,64,42,.6)}
+
+  .home{display:flex; align-items:center; gap:7px; background:none; border:0; cursor:pointer; padding:4px; margin:-4px; border-radius:10px}
+  .home:active{background:#e9f3f3}
+  .home svg{width:20px;height:20px; stroke:var(--indigo); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .home .wordmark{color:var(--indigo)}
+  .home-light svg{stroke:#fff}
+  .home-light .wordmark{color:#fff}
+  .live{width:9px; height:9px; border-radius:50%; background:#22c55e; display:inline-block; position:relative; margin-left:3px; align-self:center}
+  .live::after{content:""; position:absolute; inset:0; border-radius:50%; background:#22c55e; animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1); opacity:.65} 100%{transform:scale(3.4); opacity:0}}
+  @media (prefers-reduced-motion:reduce){.live::after{animation:none}}
+  .beheer-card{background:#fff; border:2px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px}
+  .codebox{background:linear-gradient(160deg,#3b2bb5,#2ba6a4); border-radius:16px; padding:16px; text-align:center; color:#fff; margin:12px 0 10px}
+  .codebox .lbl{font-size:11px; opacity:.85; text-transform:uppercase; letter-spacing:.5px}
+  .codebox .code{font-family:'Fredoka'; font-weight:700; font-size:30px; letter-spacing:3px; margin:3px 0 0}
+  .row2{display:flex; gap:8px}
+  .grp-item{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-bottom:10px}
+  .grp-item .gc{font-family:'Fredoka'; font-weight:700; font-size:16px; color:var(--indigo); letter-spacing:1px}
+  .grp-item .gn{font-size:12.5px; color:var(--muted)}
+  .mini-btn{border:0; background:#eef2f4; color:var(--ink); font-weight:600; font-size:12px; border-radius:9px; padding:9px 10px; cursor:pointer; white-space:nowrap}
+  .mini-btn:active{background:#e2e8ea}
+  .mygroups-card{background:#fff; border-radius:18px; padding:16px 17px; box-shadow:0 12px 26px -22px rgba(15,40,55,.5); margin-bottom:16px}
+  .mygroups-card h3{margin:0 0 4px; font-family:'Fredoka'; font-weight:600; font-size:16px}
+  .mygroups-card .sub{font-size:12px; color:var(--muted); margin:0 0 11px}
+  .gchip{display:flex; align-items:center; gap:10px; background:var(--mist); border:2px solid var(--line); border-radius:13px; padding:11px 12px; margin-bottom:8px; cursor:pointer}
+  .gchip.active{border-color:var(--indigo); background:#f5f3ff}
+  .gchip .gn{font-weight:600; font-size:13.8px}
+  .gchip .gtag{margin-left:auto; font-size:10px; font-weight:700; color:#fff; background:var(--indigo); padding:3px 9px; border-radius:999px}
+  .gchip:not(.active) .gtag{background:#cfd8dd; color:#5b6b76}
+  .addg-btn{width:100%; border:2px dashed #cbd6da; background:none; color:var(--indigo); font-weight:600; font-size:13.5px; border-radius:13px; padding:11px; cursor:pointer}
+  .addg-row{display:flex; gap:8px; margin-top:8px}
+  .addg-row input{flex:1; border:2px solid var(--line); border-radius:11px; padding:10px 11px; font-family:'Inter'; font-size:13px; text-transform:uppercase}
+  .addg-row input:focus{outline:none; border-color:var(--indigo)}
+  .maxnote{font-size:12px; color:var(--muted); text-align:center; margin:6px 0 0}
+  .orgchips{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .orgchip{display:inline-flex; align-items:center; gap:6px; background:#eef2f4; border-radius:999px; padding:5px 6px 5px 11px; font-size:12px; font-weight:600; color:var(--ink)}
+  .orgchip button{border:0; background:#cfd8dd; color:#5b6b76; width:16px; height:16px; border-radius:50%; cursor:pointer; font-size:12px; line-height:1; display:grid; place-items:center; padding:0}
+  .orgline{font-size:11.5px; color:var(--muted); margin-top:3px}
+  .ver{font-size:10.5px; color:var(--muted); font-weight:600; opacity:.6; letter-spacing:.3px; white-space:nowrap}
+  .tophdr{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:6px}
+  .field input,.field textarea{width:100%; border:2px solid var(--line); border-radius:13px; padding:12px 13px; font-family:'Inter'; font-size:14px; color:var(--ink); background:#fff}
+  .field input:focus,.field textarea:focus{outline:none; border-color:var(--indigo)}
+  .field textarea{resize:none; height:76px}
+  .notify-box{background:#f5f3ff; border:1px solid #e6e0ff; border-radius:16px; padding:14px 14px 4px; margin:8px 0 16px}
+  .notify-box .nb-title{font-family:'Fredoka'; font-weight:600; font-size:14.5px; margin:0 0 4px}
+  .notify-box .nb-sub{font-size:12.3px; color:var(--muted); line-height:1.45; margin:0 0 12px}
+  #notif{position:absolute; top:40px; left:12px; right:12px; z-index:75; transform:translateY(-160%); transition:transform .42s cubic-bezier(.2,.9,.3,1.25); cursor:pointer}
+  #notif.show{transform:none}
+  #notif .ni{background:#fff; border-radius:18px; padding:12px 14px; display:flex; gap:12px; align-items:center; box-shadow:0 18px 40px -14px rgba(15,40,55,.6); border:1px solid var(--line)}
+  #notif .hrt{font-size:22px; flex:none}
+  #notif .nt{font-family:'Fredoka'; font-weight:600; font-size:13.5px; line-height:1.2}
+  #notif .ns{font-size:11.8px; color:var(--muted); margin-top:2px}
+  .toast{position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:11px 18px; border-radius:12px; font-size:13px; font-weight:500; opacity:0; transition:.3s; z-index:65; pointer-events:none; text-align:center; max-width:78%}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- LANDING -->
+    <section class="view active" id="view-landing">
+      <div class="wordmark logo">Swa<span class="ai">AI</span>p</div>
+      <div class="sub">Laat je verrassen.</div>
+      <div class="splash-art">
+        <div class="bubble k">OPDRACHT</div>
+        <div class="bubble m">MATCH</div>
+        <svg class="crowd" viewBox="0 0 240 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <clipPath id="avL"><circle cx="68" cy="66" r="37"/></clipPath>
+            <clipPath id="avR"><circle cx="172" cy="66" r="37"/></clipPath>
+            <clipPath id="avC"><circle cx="120" cy="60" r="42"/></clipPath>
+          </defs>
+          <!-- left: jurk -->
+          <circle cx="68" cy="66" r="37" fill="#ec6646"/>
+          <g clip-path="url(#avL)">
+            <ellipse cx="68" cy="90.4" rx="21.1" ry="19.2" fill="#0fa18f"/>
+            <rect x="62.6" y="76" width="3.4" height="10" rx="1.7" fill="#0fa18f"/><rect x="70.0" y="76" width="3.4" height="10" rx="1.7" fill="#0fa18f"/>
+            <rect x="64.7" y="74.0" width="6.7" height="14" rx="3.3" fill="#e8b58c"/>
+            <ellipse cx="68" cy="81" rx="5.0" ry="4.0" fill="#e8b58c"/>
+            <ellipse cx="68" cy="59.0" rx="13.1" ry="15.1" fill="#3a2a20"/>
+            <ellipse cx="68" cy="64.5" rx="11.5" ry="12.9" fill="#e8b58c"/>
+            <ellipse cx="63.4" cy="62.8" rx="1.45" ry="1.85" fill="#2a2018"/><ellipse cx="72.6" cy="62.8" rx="1.45" ry="1.85" fill="#2a2018"/>
+            <path d="M63.5 68.4 Q68 71.6 72.5 68.4" fill="none" stroke="#7a4a2c" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <circle cx="68" cy="66" r="37" fill="none" stroke="#ffffff" stroke-width="3"/>
+          <!-- right: overhemd -->
+          <circle cx="172" cy="66" r="37" fill="#1f7f7e"/>
+          <g clip-path="url(#avR)">
+            <ellipse cx="172" cy="90.4" rx="21.1" ry="19.2" fill="#d6e6f7"/>
+            <rect x="168.7" y="74.0" width="6.7" height="14" rx="3.3" fill="#a86b48"/>
+            <path d="M165 77 L172 84.5 L172 77.5 Z" fill="#ffffff"/><path d="M179 77 L172 84.5 L172 77.5 Z" fill="#ffffff"/>
+            <rect x="171.2" y="84" width="1.6" height="9" fill="#b9d2ee"/><circle cx="172" cy="88" r="0.8" fill="#9bbbe0"/><circle cx="172" cy="91.5" r="0.8" fill="#9bbbe0"/>
+            <ellipse cx="172" cy="59.0" rx="13.1" ry="15.1" fill="#1c1c1c"/>
+            <ellipse cx="172" cy="64.5" rx="11.5" ry="12.9" fill="#a86b48"/>
+            <ellipse cx="167.4" cy="62.8" rx="1.45" ry="1.85" fill="#1a120c"/><ellipse cx="176.6" cy="62.8" rx="1.45" ry="1.85" fill="#1a120c"/>
+            <path d="M167.5 68.4 Q172 71.6 176.5 68.4" fill="none" stroke="#7a4a2c" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <circle cx="172" cy="66" r="37" fill="none" stroke="#ffffff" stroke-width="3"/>
+          <!-- center: kostuum (mascotte) -->
+          <circle cx="120" cy="60" r="42" fill="#3b2bb5"/>
+          <g clip-path="url(#avC)">
+            <ellipse cx="120" cy="87.7" rx="23.9" ry="21.8" fill="#2c3a4c"/>
+            <rect x="116.2" y="69.7" width="7.6" height="14" rx="3.8" fill="#f0c8a0"/>
+            <path d="M120 76 L112 96 L128 96 Z" fill="#ffffff"/>
+            <path d="M120 75 L111.5 79 L116 96 Z" fill="#2c3a4c"/><path d="M120 75 L128.5 79 L124 96 Z" fill="#2c3a4c"/>
+            <path d="M117.6 78 L122.4 78 L121 81 L119 81 Z" fill="#ec6646"/><path d="M118.8 81 L121.2 81 L120 96 Z" fill="#ec6646"/>
+            <ellipse cx="120" cy="52.0" rx="15.0" ry="17.7" fill="#e8703f"/>
+            <ellipse cx="120" cy="58.5" rx="13.0" ry="14.7" fill="#f0c8a0"/>
+            <ellipse cx="115.0" cy="56.8" rx="1.6" ry="2.05" fill="#3a2418"/><ellipse cx="125.0" cy="56.8" rx="1.6" ry="2.05" fill="#3a2418"/>
+            <path d="M115.5 62.4 Q120 65.6 124.5 62.4" fill="none" stroke="#7a4a2c" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <circle cx="120" cy="60" r="42" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+        </svg>
+      </div>
+      <div class="pay">Snel binnen de overheid een opdracht vinden óf vervullen.</div>
+      <p class="lead">Vrijwillige interne mobiliteit. Swipe door opdrachten of door mensen binnen je eigen groep.</p>
+      <button class="btn btn-light" onclick="go('omgeving')">Aan de slag</button>
+      <button class="btn btn-ghost" style="margin-top:4px" onclick="quickDemo()">Demo bekijken</button>
+    </section>
+
+    <!-- GROEPSCODE -->
+    <section class="view" id="view-code">
+      <div class="pad" style="display:flex;flex-direction:column;height:100%">
+        <div class="tophdr"><button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark" style="font-size:18px">Home</span></button><span class="ver"></span></div>
+        <h1 class="h1">Vul je groepscode in</h1>
+        <p class="lede">SwaAIp is een besloten omgeving. Iedereen in dezelfde groep gebruikt dezelfde code. Je geeft één keer aan of je medewerker of manager bent.</p>
+        <input class="code-in" id="code" maxlength="12" placeholder="GROEP" value="LEIDELFT" oninput="checkCode()" onkeydown="if(event.key==='Enter')enterCode('medewerker')">
+        <p class="hint" id="code-grp" style="color:var(--indigo);font-weight:600;min-height:15px;margin-top:10px"></p>
+        <p class="hint">Demo: LEIDELFT of HVBRABANT. Geen code? Vraag aan via <a href="mailto:robin@elyzeapp.nl">robin@elyzeapp.nl</a></p>
+        <div class="spacer"></div>
+        <p class="orgline" id="role-q" style="text-align:center;margin:0 0 8px;display:none">Kom je binnen als medewerker of als manager?</p>
+        <div class="row2">
+          <button class="btn btn-primary" style="flex:1;opacity:.5" id="enter-med" onclick="enterCode('medewerker')">Als medewerker</button>
+          <button class="btn" style="flex:1;background:var(--teal-deep);color:#fff;opacity:.5" id="enter-man" onclick="enterCode('manager')">Als manager</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OMGEVING KIEZEN -->
+    <section class="view" id="view-omgeving">
+      <div class="pad" style="display:flex;flex-direction:column;height:100%">
+        <div class="tophdr"><button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark" style="font-size:18px">Home</span></button><span class="ver"></span></div>
+        <div class="minimark">Swa<span class="ai">AI</span>p <span class="live" style="vertical-align:middle"></span></div>
+        <h1 class="h1">Welkom bij SwaAIp</h1>
+        <p class="lede">Vul je groepscode in om binnen te komen. De code bepaalt zelf of je als kandidaat of als manager binnenkomt.</p>
+        <div class="rolecard med" id="card-participant" onclick="go('code')">
+          <div class="ic" id="cp-ic">👋</div>
+          <div><h3 id="cp-title">Ik heb een groepscode</h3><p id="cp-sub">Kom binnen bij je eigen groep. Je code zet je in de juiste omgeving.</p></div>
+          <div class="arrow">›</div>
+        </div>
+        <button id="other-code" class="btn btn-ghost" style="display:none;margin:-4px 0 9px;font-size:13px;color:var(--indigo)" onclick="newCode()">Andere groepscode invullen</button>
+        <div class="rolecard man" onclick="go('beheer')">
+          <div class="ic">🛠️</div>
+          <div><h3>Beheerder</h3><p>Groepen en codes beheren, en de omgevingen bekijken.</p></div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEHEER / GENERATOR -->
+    <section class="view" id="view-beheer">
+      <div class="pad" style="display:flex;flex-direction:column;height:100%">
+        <div class="tophdr"><button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark" style="font-size:18px">Home</span></button><span class="ver"></span></div>
+        <h1 class="h1">Beheerder</h1>
+        <p class="lede">Je geeft codes uit aan groepen. Je hebt zelf geen code nodig. Kies wat je wilt koppelen.</p>
+        <div style="flex:1;overflow:auto;margin:0 -2px;padding:0 2px">
+          <div class="rolecard med" onclick="openGen('kandidaat')" style="margin-bottom:11px">
+            <div class="ic">👥</div>
+            <div><h3>Koppel medewerkers aan groepscode</h3><p>Organisaties en e-mailadressen van medewerkers onder één code.</p></div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="rolecard man" onclick="openGen('manager')" style="margin-bottom:4px">
+            <div class="ic">🧑‍💼</div>
+            <div><h3>Koppel managers aan groepscode</h3><p>Organisaties en e-mailadressen van managers onder één code.</p></div>
+            <div class="arrow">›</div>
+          </div>
+          <p class="ask" style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:16px 2px 8px">Bestaande groepen</p>
+          <div id="grp-list"></div>
+          <p class="ask" style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:16px 2px 8px">Wissel van rol</p>
+          <p class="orgline" style="margin:0 0 8px">Bekijk SwaAIp als beheerder, manager of medewerker.</p>
+          <div class="rswitch">
+            <button class="rsw on" onclick="switchRole('beheerder')">Beheerder</button>
+            <button class="rsw" onclick="switchRole('manager')">Manager</button>
+            <button class="rsw" onclick="switchRole('medewerker')">Medewerker</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERATOR (rolspecifiek) -->
+    <section class="view" id="view-gen">
+      <div class="pad" style="display:flex;flex-direction:column;height:100%">
+        <div class="tophdr"><button class="home" onclick="go('beheer')"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="wordmark" style="font-size:18px">Beheer</span></button><span class="ver"></span></div>
+        <h1 class="h1" id="gen-title">Koppel medewerkers aan groepscode</h1>
+        <p class="lede">Geef de groep een naam, koppel de organisaties en de e-mailadressen, en genereer de code.</p>
+        <div style="flex:1;overflow:auto;margin:0 -2px;padding:0 2px">
+          <div class="beheer-card">
+            <div class="field" style="margin-bottom:14px"><label>Naam van de groep</label><input id="g-name" placeholder="Bijv. Regio Hart van Brabant"></div>
+            <div class="field" style="margin-bottom:14px"><label>Welke organisaties krijgen deze code?</label>
+              <p class="orgline" style="margin:0 0 7px">Deze organisaties delen dezelfde groepscode.</p>
+              <div class="addg-row" style="margin-top:0"><input id="g-org" placeholder="Bijv. Gemeente Tilburg" onkeydown="if(event.key==='Enter')addOrg()"><button class="mini-btn" style="background:var(--indigo);color:#fff" onclick="addOrg()">Toevoegen</button></div>
+              <div id="org-chips" class="orgchips"></div>
+            </div>
+            <div class="field" style="margin-bottom:14px"><label id="gen-emaillabel">E-mailadressen van medewerkers</label>
+              <p class="orgline" style="margin:0 0 7px">Naar deze adressen stuur je de uitnodiging met de code.</p>
+              <div class="addg-row" style="margin-top:0"><input id="g-email" inputmode="email" placeholder="naam@gemeente.nl" onkeydown="if(event.key==='Enter')addEmail()"><button class="mini-btn" style="background:var(--indigo);color:#fff" onclick="addEmail()">Toevoegen</button></div>
+              <div id="email-chips" class="orgchips"></div>
+            </div>
+            <button class="btn btn-primary" onclick="createGroup()">Genereer groepscode</button>
+            <div id="gen-result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROEP BEWERKEN -->
+    <section class="view" id="view-groupedit">
+      <div class="pad" style="display:flex;flex-direction:column;height:100%">
+        <div class="tophdr"><button class="home" onclick="go('beheer')"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="wordmark" style="font-size:18px">Beheer</span></button><span class="ver"></span></div>
+        <h1 class="h1" id="ge-name">Groep</h1>
+        <p class="lede" id="ge-code">Gedeelde groepscode</p>
+        <div style="flex:1;overflow:auto;margin:0 -2px;padding:0 2px">
+          <div class="beheer-card">
+            <div class="field" style="margin-bottom:14px"><label>Organisaties in deze groep</label>
+              <p class="orgline" style="margin:0 0 7px">Deze organisaties delen dezelfde groepscode. Voeg er meerdere toe, of haal ze eruit met het kruisje.</p>
+              <div class="addg-row" style="margin-top:0"><input id="ge-org" placeholder="Bijv. Gemeente Tilburg" onkeydown="if(event.key==='Enter')addGroupOrg()"><button class="mini-btn" style="background:var(--indigo);color:#fff" onclick="addGroupOrg()">Toevoegen</button></div>
+              <div id="ge-orgchips" class="orgchips"></div>
+            </div>
+            <div class="orgline" id="ge-counts" style="margin-bottom:14px"></div>
+            <div class="row2">
+              <button class="btn" style="flex:1;background:var(--indigo);color:#fff" onclick="sendGmailEdit('medewerker')">Mail medewerkers</button>
+              <button class="btn" style="flex:1;background:var(--teal-deep);color:#fff" onclick="sendGmailEdit('manager')">Mail managers</button>
+            </div>
+            <button class="btn" id="ge-del" style="margin-top:10px;background:#fce8e6;color:var(--red)" onclick="deleteGroup()">Verwijder hele groep</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <div class="app-shell" id="shell">
+
+      <section class="pane active" id="pane-ontdek">
+        <div class="topbar">
+          <button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark">Swa<span class="ai">AI</span>p</span><span class="live"></span></button>
+          <span class="group-pill"><span class="dot"></span><span id="pill">Groep</span></span>
+        </div>
+        <div class="deck-wrap">
+          <div class="deck" id="deck"></div>
+          <div class="actionbar">
+            <button class="act-no" onclick="swipe('left')" aria-label="Niet interessant">
+              <span class="circ"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+            </button>
+            <button class="act-yes" onclick="swipe('right')" aria-label="Wel interessant">
+              <span class="circ"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-matches">
+        <div class="topbar"><button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark">Mijn matches</span></button><span class="group-pill"><span class="dot"></span><span class="pill2"></span></span></div>
+        <div class="listwrap" id="matchlist"></div>
+      </section>
+
+      <section class="pane" id="pane-plaats">
+        <div class="topbar"><button class="home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark" style="font-size:21px">Plaats een opdracht</span></button><span class="group-pill"><span class="dot"></span><span class="pill2"></span></span></div>
+        <div style="flex:1; overflow:auto; padding:4px 20px 20px">
+          <p class="lede" style="margin:2px 0 16px">Zet een interne opdracht uit binnen je groep. Geïnteresseerden verschijnen bij je matches.</p>
+          <div class="field"><label>Titel van de opdracht</label><input id="f-title" placeholder="Bijv. Kwartiermaker Omgevingswet"></div>
+          <div class="field"><label>Gemeente</label><input id="f-plaats" placeholder="Bijv. Leidelft"></div>
+          <div class="field"><label>Inzet</label><input id="f-inzet" placeholder="Bijv. 24 uur per week, 6 maanden"></div>
+          <div class="field"><label>Wat ga je doen</label><textarea id="f-desc" placeholder="Korte omschrijving van de opgave"></textarea></div>
+          <div id="plaats-domains"></div>
+          <div class="notify-box">
+            <p class="nb-title">Bericht ontvangen bij interesse</p>
+            <p class="nb-sub">De notificatie sturen we per mail. Laat je mail achter om bericht te krijgen zodra iemand een hartje geeft. Een mobiel nummer is optioneel, voor direct contact.</p>
+            <div class="field"><label>Mail voor notificaties</label><input id="f-mail" inputmode="email" placeholder="naam@gemeente.nl"></div>
+            <div class="field"><label>Mobiel (optioneel)</label><input id="f-mobiel" inputmode="tel" placeholder="06 12345678"></div>
+          </div>
+          <button class="btn btn-primary" onclick="placeKlus()">Opdracht plaatsen</button>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-profiel">
+        <div class="phead">
+          <button class="home home-light" onclick="goHome()" style="position:absolute;left:16px;top:44px"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="wordmark" style="font-size:18px">Swa<span class="ai">AI</span>p</span></button>
+          <label class="pav" id="pav" title="Voeg een foto toe"><span id="pav-letter">R</span><span class="pav-cam">📷</span><input type="file" id="photo-input" accept="image/*" onchange="setPhoto(event)"></label>
+          <h2>Robin</h2>
+          <p id="prof-sub">Kandidaat</p>
+        </div>
+        <div class="pbody">
+          <div class="stats">
+            <div class="stat3"><div class="n" id="s-int">0</div><div class="l">Interesses</div></div>
+            <div class="stat3"><div class="n" id="s-mat">0</div><div class="l">Matches</div></div>
+            <div class="stat3"><div class="n">100%</div><div class="l">Intern</div></div>
+          </div>
+          <div id="mygroups"></div>
+          <div id="profile-builder"></div>
+          <div class="why">
+            <h3>Waarom intern matchen</h3>
+            <ul>
+              <li><span class="b">1</span><span>Je zet eigen mensen in op het werk dat er ligt.</span></li>
+              <li><span class="b">2</span><span>Je werkt aan duurzame inzetbaarheid van medewerkers.</span></li>
+              <li><span class="b">3</span><span>Je verlaagt eventuele reorganisatiekosten.</span></li>
+              <li><span class="b">4</span><span>Je verlaagt de inzet van externen.</span></li>
+            </ul>
+          </div>
+          <div class="cta-card">
+            <div class="wordmark">Swa<span class="ai">AI</span>p</div>
+            <p style="margin:6px 0 0">Onderdeel van RON Investments bv. Vragen of een groepscode? <a href="mailto:robin@elyzeapp.nl">robin@elyzeapp.nl</a> of 06 11074879.</p>
+          </div>
+          <div class="mygroups-card" id="role-switch-card" style="margin-top:16px;display:none"><h3>Wissel van rol</h3><p class="sub">Als beheerder schakel je tussen beheerder, manager en medewerker.</p><div id="role-switch"></div></div>
+          <button class="btn" style="margin-top:12px;background:#eef2f4;color:var(--ink)" onclick="logout()">Uitloggen</button>
+        </div>
+      </section>
+
+      <nav class="tabbar">
+        <button class="tab on" data-tab="ontdek" onclick="tab('ontdek')">
+          <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Ontdek</button>
+        <button class="tab" data-tab="plaats" onclick="tab('plaats')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Plaats</button>
+        <button class="tab" data-tab="matches" onclick="tab('matches')">
+          <svg viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.2l-1.7-1.6a5 5 0 1 0-7 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg><span style="position:relative">Mijn matches<span class="badge" id="badge" style="display:none">0</span></span></button>
+        <button class="tab" data-tab="profiel" onclick="tab('profiel')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 12-4 13.5 0"/></svg>Profiel</button>
+      </nav>
+
+      <div id="chat-screen">
+        <div class="chat-top">
+          <button class="chat-back" onclick="closeChat()">‹</button>
+          <div class="av" id="chat-av"></div>
+          <div><div class="chat-name" id="chat-name"></div><div class="chat-sub" id="chat-sub"></div></div>
+        </div>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div class="chat-input">
+          <input id="chat-text" placeholder="Schrijf een bericht" onkeydown="if(event.key==='Enter')sendMsg()">
+          <button onclick="sendMsg()">Versturen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL SHEET -->
+    <div id="sheet"><div class="scrim" onclick="closeSheet()"></div><div class="body" id="sheet-body"></div></div>
+
+    <!-- MATCH -->
+    <div id="match">
+      <canvas id="confetti" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none"></canvas>
+      <div class="mrow"><div class="bubble k" style="--r:-7deg;transform:rotate(-7deg)">OPDRACHT</div><div class="bubble m" style="--r:7deg;transform:rotate(7deg)">MATCH</div></div>
+      <div class="mtitle wordmark">Match!</div>
+      <p class="msub" id="match-sub"></p>
+      <button class="btn btn-light" onclick="closeMatch(true)">Bekijk match</button>
+      <button class="btn btn-ghost" onclick="closeMatch(false)">Verder swipen</button>
+    </div>
+
+    <div id="notif"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const DOMAINS={
+  'Sociaal domein':['Werk & Inkomen','Jeugd','WMO','Gezondheid','Onderwijs','Participatie'],
+  'Fysiek domein':['Woningbouw','Infra','Mobiliteit','Stikstof','Economie','Netcongestie','Energietransitie','Omgevingswet'],
+  'Bedrijfsvoering':['Financiën','HR','Informatievoorziening & ICT','Inkoop','Juridisch','Communicatie'],
+  'Bestuur & Organisatie':['Bestuursadvisering','Strategie','Veiligheid','Dienstverlening']
+};
+const COMPETENTIES=['Analytisch vermogen','Bestuurlijke sensitiviteit','Politieke sensitiviteit','Projectmanagement','Stakeholdermanagement','Onderhandelen','Adviesvaardigheid','Verbinden','Resultaatgericht','Conceptueel denken','Communicatief sterk','Plannen & organiseren','Coachen','Financieel inzicht','Probleemoplossend','Klantgericht','Innovatief','Besluitvaardig','Leidinggeven','Procesregie'];
+
+const KLUSSEN = [
+  {t:'HR-Adviseur', plaats:'Leidelft', inzet:'24 uur per week, ca. 6 maanden', team:'Team Stadsbeheer', hue:'#3b2bb5,#6a5cf0',
+   hoofd:'Bedrijfsvoering', deel:'HR', comp:['Adviesvaardigheid','Coachen','Verbinden'],
+   d:'In het team Stadsbeheer is jouw hulp meer dan welkom. Je adviseert de manager over de ontwikkeling van de teams en diverse P&O zaken. Je komt terecht in een allround functie. Startdatum zo snel mogelijk, andere urenverdeling is bespreekbaar.',
+   s:['P&O','Teamontwikkeling','Advies']},
+  {t:'Afdelingsmanager', plaats:'Rotterhaag', inzet:'28 uur per week, ca. 9 maanden', team:'Afdeling Dienstverlening', hue:'#2ba6a4,#49c8ca',
+   hoofd:'Bestuur & Organisatie', deel:'Dienstverlening', comp:['Leidinggeven','Besluitvaardig','Resultaatgericht'],
+   d:'Geef tijdelijk leiding aan de afdeling Dienstverlening. Houd de dienstverlening op peil en breng rust en richting in een team dat in beweging is.',
+   s:['Leidinggeven','Dienstverlening','Verandering']},
+  {t:'Tech Support medewerker', plaats:'Zoeterdam', inzet:'24 uur per week, ca. 6 maanden', team:'Team ICT', hue:'#3b2bb5,#2ba6a4',
+   hoofd:'Bedrijfsvoering', deel:'Informatievoorziening & ICT', comp:['Klantgericht','Probleemoplossend','Plannen & organiseren'],
+   d:'Het ICT-team kan jouw handen goed gebruiken. Je helpt collega\u2019s met werkplekken, accounts en kleine storingen, en draagt bij aan een soepele digitale werkdag.',
+   s:['Servicedesk','Werkplekbeheer','ICT']},
+  {t:'Projectleider Omgevingswet', plaats:'Amstelvecht', inzet:'32 uur per week, ca. 12 maanden', team:'Programma Fysiek', hue:'#6a5cf0,#3b2bb5',
+   hoofd:'Fysiek domein', deel:'Omgevingswet', comp:['Projectmanagement','Bestuurlijke sensitiviteit','Stakeholdermanagement'],
+   d:'Trek de implementatie van de Omgevingswet. Verbind vergunningen, beleid en uitvoering tot \u00e9\u00e9n soepele keten en houd het bestuur aangehaakt.',
+   s:['Programmaregie','Omgevingswet','Bestuurlijk']},
+  {t:'Data-analist sociaal domein', plaats:'Eindhouten', inzet:'20 uur per week, ca. 4 maanden', team:'Team Jeugd', hue:'#1fae8e,#49c8ca',
+   hoofd:'Sociaal domein', deel:'Jeugd', comp:['Analytisch vermogen','Conceptueel denken','Adviesvaardigheid'],
+   d:'Maak inzichtelijk waar de druk in de jeugdzorg ontstaat. Bouw dashboards die beleid en uitvoering helpen sturen op de juiste momenten.',
+   s:['Data-analyse','Jeugd','Power BI']},
+  {t:'Communicatieadviseur participatie', plaats:'Bredavoort', inzet:'18 uur per week, ca. 5 maanden', team:'Team Communicatie', hue:'#3b2bb5,#6a5cf0',
+   hoofd:'Sociaal domein', deel:'Participatie', comp:['Communicatief sterk','Stakeholdermanagement','Politieke sensitiviteit'],
+   d:'Zet bewonersparticipatie neer die echt werkt. Vertaal beleid naar taal waar inwoners iets mee kunnen en bouw aan vertrouwen.',
+   s:['Communicatie','Participatie','Strategie']},
+  {t:'Financieel adviseur begroting', plaats:'Utrechtdam', inzet:'24 uur per week, ca. 7 maanden', team:'Team Financi\u00ebn', hue:'#2ba6a4,#1f7f7e',
+   hoofd:'Bedrijfsvoering', deel:'Financiën', comp:['Financieel inzicht','Analytisch vermogen','Adviesvaardigheid'],
+   d:'Help de meerjarenbegroting sluitend en uitlegbaar te maken. Vertaal cijfers naar heldere keuzes voor het college.',
+   s:['Financi\u00ebn','Begroting','Advies college']},
+  {t:'Kwartiermaker dienstverlening', plaats:'Zwolledam', inzet:'28 uur per week, ca. 8 maanden', team:'Programma Dienstverlening', hue:'#ec6646,#f59a6a',
+   hoofd:'Bestuur & Organisatie', deel:'Dienstverlening', comp:['Projectmanagement','Verbinden','Procesregie'],
+   d:'Bouw de nieuwe manier van dienstverlening op. Breng teams, processen en techniek samen rond de inwoner.',
+   s:['Kwartiermaken','Dienstverlening','Procesregie']},
+];
+
+const MENSEN = [
+  {t:'Sanne de Vries', plaats:'Beleidsadviseur sociaal domein', inzet:'Beschikbaar 24 uur per week', team:'Nu bij Leidelft', av:'S', col:'#3b2bb5', hue:'#3b2bb5,#6a5cf0',
+   d:'Vijf jaar ervaring in het sociaal domein. Sterk in het verbinden van beleid en uitvoering, en in het meenemen van een team in verandering.',
+   s:['Sociaal domein','Beleid','Verbinden']},
+  {t:'Joost Bakker', plaats:'Projectleider fysiek domein', inzet:'Beschikbaar 32 uur per week', team:'Nu bij Rotterhaag', av:'J', col:'#e5402a', hue:'#ec6646,#f59a6a',
+   d:'Ervaren projectleider rond ruimte en omgeving. Houdt overzicht in complexe trajecten en schakelt makkelijk tussen bestuur en uitvoering.',
+   s:['Projectleiding','Omgeving','Bestuurlijk']},
+  {t:'Iris Hendriks', plaats:'Data-analist', inzet:'Beschikbaar 20 uur per week', team:'Nu bij Eindhouten', av:'I', col:'#2ba6a4', hue:'#2ba6a4,#49c8ca',
+   d:'Maakt van ruwe data heldere inzichten. Bouwt dashboards waar beleidsmakers en uitvoering écht op sturen.',
+   s:['Data-analyse','Dashboards','Sociaal domein']},
+  {t:'Felix Smit', plaats:'Communicatieadviseur', inzet:'Beschikbaar 24 uur per week', team:'Nu bij Bredavoort', av:'F', col:'#6a5cf0', hue:'#6a5cf0,#3b2bb5',
+   d:'Vertaalt ingewikkeld beleid naar begrijpelijke taal. Sterk in participatie en in communicatie rond gevoelige dossiers.',
+   s:['Communicatie','Participatie','Redactie']},
+  {t:'Tessa Jansen', plaats:'HR-adviseur', inzet:'Beschikbaar 28 uur per week', team:'Nu bij Zoeterdam', av:'T', col:'#1fae8e', hue:'#1fae8e,#49c8ca',
+   d:'Begeleidt mensen en teams in beweging. Maakt vrijwillige mobiliteit bespreekbaar en concreet.',
+   s:['HR','Mobiliteit','Loopbaan']},
+  {t:'Maryse Koster', plaats:'Financieel adviseur', inzet:'Beschikbaar 24 uur per week', team:'Nu bij Utrechtdam', av:'M', col:'#3b2bb5', hue:'#2ba6a4,#1f7f7e',
+   d:'Brengt rust en structuur in de cijfers. Vertaalt de begroting naar keuzes die het bestuur kan uitleggen.',
+   s:['Financiën','Begroting','Advies']},
+];
+
+let state={ env:'kandidaat', role:'medewerker', code:'', groupName:'', session:null, asBeheerder:false, profile:{hoofd:'',deel:'',comps:[]}, plaatsSel:{hoofd:'',deel:'',comps:[]}, photo:null, genRole:'kandidaat', genOrgs:[], genEmails:[], myGroups:[], activeGroup:0, deck:[], idx:0, int:0, matches:[], placed:[], lastPlaced:null,
+  groups:[{name:'Gemeente Leidelft', code:'LEIDELFT', orgs:['Gemeente Leiden','Gemeente Delft'], medewerkers:['a.devries@leiden.nl','s.jansen@delft.nl'], managers:['p.bos@leiden.nl','m.dijk@delft.nl']},
+          {name:'Regio Hart van Brabant', code:'HVBRABANT', orgs:['Gemeente Tilburg','Gemeente Waalwijk','Gemeente Oisterwijk'], medewerkers:['k.smit@tilburg.nl','r.peters@waalwijk.nl'], managers:['j.willems@tilburg.nl']}] };
+
+/* ---------- helpers ---------- */
+function hashStr(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function gableSVG(x,w,top,water,op,type,r){
+  const o=op.toFixed(2), o2=(op*0.82).toFixed(2), gh=7+r()*8;
+  let g='', body=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${(water-top).toFixed(1)}" fill="#fff" opacity="${o}"/>`;
+  if(type==='punt'){ g=`<path d="M${x.toFixed(1)} ${top.toFixed(1)} L${(x+w/2).toFixed(1)} ${(top-gh).toFixed(1)} L${(x+w).toFixed(1)} ${top.toFixed(1)} Z" fill="#fff" opacity="${o2}"/>`; }
+  else if(type==='trap'){ const s=w/6, h=gh/3; g=`<g fill="#fff" opacity="${o2}">`+
+      `<rect x="${x.toFixed(1)}" y="${(top-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`+
+      `<rect x="${(x+s).toFixed(1)}" y="${(top-2*h).toFixed(1)}" width="${(w-2*s).toFixed(1)}" height="${h.toFixed(1)}"/>`+
+      `<rect x="${(x+2*s).toFixed(1)}" y="${(top-3*h).toFixed(1)}" width="${(w-4*s).toFixed(1)}" height="${h.toFixed(1)}"/></g>`; }
+  else if(type==='klok'){ g=`<path d="M${x.toFixed(1)} ${top.toFixed(1)} Q${x.toFixed(1)} ${(top-gh).toFixed(1)} ${(x+w/2).toFixed(1)} ${(top-gh).toFixed(1)} Q${(x+w).toFixed(1)} ${(top-gh).toFixed(1)} ${(x+w).toFixed(1)} ${top.toFixed(1)} Z" fill="#fff" opacity="${o2}"/>`; }
+  // windows
+  let win=''; const rows=Math.min(3,Math.floor((water-top)/16)); 
+  for(let ry=0;ry<rows;ry++){ for(let cx=0;cx<2;cx++){ if(r()<0.78){ const wx=x+4+cx*(w-9)/1; const wy=top+6+ry*14; win+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="3.4" height="4.6" fill="#fff" opacity="${(op+0.18).toFixed(2)}"/>`; } } }
+  return body+g+win;
+}
+function churchSVG(x,top,water){
+  const w=11, spire=16;
+  return `<g fill="#fff">`+
+    `<rect x="${x}" y="${top}" width="${w}" height="${(water-top).toFixed(1)}" opacity="0.30"/>`+
+    `<path d="M${x-2} ${top} L${(x+w/2).toFixed(1)} ${top-spire} L${x+w+2} ${top} Z" opacity="0.34"/>`+
+    `<circle cx="${(x+w/2).toFixed(1)}" cy="${(top+9)}" r="2.6" opacity="0.5"/>`+
+    `<rect x="${(x+w/2-0.6).toFixed(1)}" y="${(top-spire-4)}" width="1.2" height="4" opacity="0.4"/></g>`;
+}
+function cityCover(it){
+  const hue = typeof it==='string'? it : (it&&it.hue)||'#3b2bb5,#6a5cf0';
+  const seedStr = (it&&typeof it==='object'&&it.plaats)? it.plaats : hue;
+  const c1=hue.split(',')[0], c2=hue.split(',')[1]||c1;
+  const id='sky'+hashStr(seedStr+c1);
+  const r=rng(hashStr(seedStr||'gemeente'));
+  const W=300,H=120,water=95;
+  let deco='';
+  const sx=30+r()*230, sy=18+r()*16; deco+=`<circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="13" fill="#fff" opacity="0.20"/>`;
+  for(let i=0;i<2;i++){ const cx=20+r()*250, cy=12+r()*20; deco+=`<g opacity="0.14" fill="#fff"><ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="15" ry="5.5"/><ellipse cx="${(cx+11).toFixed(0)}" cy="${(cy+2).toFixed(0)}" rx="10" ry="4.5"/></g>`; }
+  const churchX=24+r()*240, churchTop=30+r()*8;
+  let houses='', x=-8+r()*6; const types=['trap','punt','klok','plat','trap','punt'];
+  while(x<W+8){ const w=17+r()*15, top=46+r()*24, op=0.16+r()*0.15; houses+=gableSVG(x,w,top,water,op,types[Math.floor(r()*types.length)],r); x+=w+1+r()*5; }
+  let streaks=''; for(let i=0;i<5;i++){ const syy=water+3+i*4, ssx=8+r()*70, sw=24+r()*120; streaks+=`<rect x="${ssx.toFixed(0)}" y="${syy}" width="${sw.toFixed(0)}" height="1.3" fill="#fff" opacity="0.13"/>`; }
+  return `<svg class="city" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#${id})"/>
+    ${deco}${houses}${churchSVG(churchX,churchTop,water)}
+    <rect x="0" y="${water}" width="${W}" height="${H-water}" fill="#08263a" opacity="0.20"/>${streaks}</svg>`;
+}
+
+/* ---------- nav ---------- */
+function go(id){ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.getElementById('shell').classList.remove('active'); document.getElementById('view-'+id).classList.add('active'); if(id==='omgeving') updateWelcome(); }
+function updateWelcome(){
+  const card=document.getElementById('card-participant'); if(!card) return;
+  const link=document.getElementById('other-code'), s=state.session;
+  if(s){
+    const rl = s.role==='manager'?'manager':'kandidaat';
+    document.getElementById('cp-ic').textContent='✅';
+    document.getElementById('cp-title').textContent='Verdergaan als '+rl;
+    document.getElementById('cp-sub').textContent='Je bent herkend bij '+s.groupName+'. Tik om verder te gaan, zonder code.';
+    card.setAttribute('onclick','resume()');
+    if(link) link.style.display='';
+  } else {
+    document.getElementById('cp-ic').textContent='👋';
+    document.getElementById('cp-title').textContent='Ik heb een groepscode';
+    document.getElementById('cp-sub').textContent='Kom binnen bij je eigen groep. Je code zet je in de juiste omgeving.';
+    card.setAttribute('onclick',"go('code')");
+    if(link) link.style.display='none';
+  }
+}
+function resume(){
+  state.asBeheerder=false;
+  const s=state.session; if(!s){ go('code'); return; }
+  if(state.myGroups[0] && state.myGroups[0].code===s.code && state.role===s.role){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('shell').classList.add('active');
+    applyRoleUI(); applyPhoto(); renderMyGroups(); buildDeck(); tab('ontdek');
+  } else {
+    enterAppShell(s.role, s.groupName, s.code);
+  }
+}
+function newCode(){ document.getElementById('code').value=''; checkCode(); go('code'); }
+function goHome(){ document.getElementById('shell').classList.remove('active'); document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.getElementById('view-landing').classList.add('active'); }
+function checkCode(){
+  const v=document.getElementById('code').value.trim().toUpperCase();
+  const g=state.groups.find(x=>x.code===v);
+  const e=document.getElementById('code-grp');
+  const q=document.getElementById('role-q'), bm=document.getElementById('enter-med'), bx=document.getElementById('enter-man');
+  if(g){ e.style.color='var(--indigo)'; e.textContent='Groep herkend: '+g.name; if(q)q.style.display=''; if(bm)bm.style.opacity=1; if(bx)bx.style.opacity=1; }
+  else { e.style.color='var(--muted)'; e.textContent=''; if(q)q.style.display='none'; if(bm)bm.style.opacity=.5; if(bx)bx.style.opacity=.5; }
+}
+function quickDemo(){ state.asBeheerder=false; state.session={code:'LEIDELFT', role:'medewerker', groupName:'Gemeente Leidelft'}; enterAppShell('medewerker','Gemeente Leidelft', 'LEIDELFT'); }
+function enterCode(role){
+  state.asBeheerder=false;
+  const v=document.getElementById('code').value.trim().toUpperCase();
+  const g=state.groups.find(x=>x.code===v);
+  if(!g){ const e=document.getElementById('code-grp'); e.style.color='var(--red)'; e.textContent='Deze code kennen we niet. Vraag je groepscode aan.'; return; }
+  state.session={code:v, role, groupName:g.name};
+  enterAppShell(role, g.name, v);
+}
+function logout(){
+  const lastCode = state.session ? state.session.code : (state.code||'');
+  state.session=null; state.role='medewerker'; state.code=''; state.groupName='';
+  state.myGroups=[]; state.activeGroup=0; state.matches=[]; state.placed=[]; state.lastPlaced=null; state.photo=null;
+  closeChat();
+  document.getElementById('shell').classList.remove('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-code').classList.add('active');
+  const ci=document.getElementById('code'); if(ci) ci.value=lastCode||'';
+  checkCode();
+  toast('Uitgelogd. Kies een rol om verder te gaan.');
+}
+function enterAppAs(role){ state.asBeheerder=true; enterAppShell(role, role==='manager'?'Manager (voorbeeld)':'Kandidaat (voorbeeld)', 'PREVIEW'); }
+function switchRole(role){
+  if(role==='beheerder'){
+    closeChat();
+    document.getElementById('shell').classList.remove('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-beheer').classList.add('active');
+    return;
+  }
+  enterAppAs(role);
+}
+function renderRoleSwitch(){
+  const card=document.getElementById('role-switch-card'); const el=document.getElementById('role-switch'); if(!el||!card) return;
+  if(!state.asBeheerder){ card.style.display='none'; el.innerHTML=''; return; }
+  card.style.display='';
+  const cur=state.role;
+  const btn=(role,label,on)=>`<button class="rsw ${on?'on':''}" onclick="switchRole('${role}')">${label}</button>`;
+  el.innerHTML=`<div class="rswitch">${btn('beheerder','Beheerder',false)}${btn('manager','Manager',cur==='manager')}${btn('medewerker','Medewerker',cur==='medewerker')}</div>`;
+}
+function enterAppShell(role, groupName, code){
+  state.role=role; state.groupName=groupName; state.code=code||'';
+  state.myGroups=[{name:groupName, code:code||'', role: role==='manager'?'manager':'kandidaat'}]; state.activeGroup=0;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('shell').classList.add('active');
+  applyRoleUI(); applyPhoto(); renderMyGroups(); buildDeck(); tab('ontdek');
+}
+function applyRoleUI(){
+  const med = state.role==='medewerker';
+  const ag = state.myGroups[state.activeGroup] || {name: state.groupName||state.code};
+  const label = ag.name;
+  document.getElementById('pill').textContent = (med?'Opdrachten · ':'Mensen · ')+label;
+  document.querySelectorAll('.pill2').forEach(e=>e.textContent=label);
+  document.getElementById('prof-sub').textContent = med?'Kandidaat':'Manager';
+  document.querySelector('.tab[data-tab="plaats"]').style.display = med ? 'none' : '';
+  renderProfileBuilder(); renderPlaatsDomains(); updateProfSub(); renderRoleSwitch();
+}
+/* ---------- groepslidmaatschap (medewerker, max 2) ---------- */
+function renderMyGroups(){
+  const el=document.getElementById('mygroups'); if(!el) return;
+  if(state.role!=='medewerker'){ el.innerHTML=''; return; }
+  const chips=state.myGroups.map((g,i)=>`<div class="gchip ${i===state.activeGroup?'active':''}" onclick="switchGroup(${i})"><span class="gn">${g.name}</span><span class="gtag">${i===state.activeGroup?'actief':'wissel'}</span></div>`).join('');
+  let add;
+  if(state.myGroups.length<2){
+    add=`<button class="addg-btn" onclick="showAddGroup()">+ Groep toevoegen</button>
+         <div class="addg-row" id="addg-row" style="display:none"><input id="addg-code" placeholder="Bijv. HVBRABANT" maxlength="9" onkeydown="if(event.key==='Enter')addGroup()"><button class="mini-btn" style="background:var(--indigo);color:#fff" onclick="addGroup()">Toevoegen</button></div>`;
+  } else {
+    add=`<p class="maxnote">Je bent lid van het maximum van 2 groepen.</p>`;
+  }
+  el.innerHTML=`<div class="mygroups-card"><h3>Mijn groepen</h3><p class="sub">Je kunt als kandidaat lid zijn van maximaal 2 groepen.</p>${chips}${add}</div>`;
+}
+function showAddGroup(){ const r=document.getElementById('addg-row'); if(r){ r.style.display='flex'; document.getElementById('addg-code').focus(); } }
+function switchGroup(i){
+  state.activeGroup=i; const g=state.myGroups[i]; state.groupName=g.name; state.code=g.code;
+  applyRoleUI(); buildDeck(); renderMyGroups(); toast('Actieve groep: '+g.name);
+}
+function addGroup(){
+  const v=(document.getElementById('addg-code').value||'').trim().toUpperCase(); if(!v) return;
+  if(state.myGroups.length>=2){ toast('Maximaal 2 groepen'); return; }
+  if(state.myGroups.some(g=>g.code===v)){ toast('Je zit al in deze groep'); return; }
+  const g=state.groups.find(x=>x.code===v);
+  if(!g){ toast('Deze code kennen we niet'); return; }
+  state.myGroups.push({name:g.name, code:g.code, role: state.role==='manager'?'manager':'kandidaat'});
+  renderMyGroups(); toast('Groep toegevoegd: '+g.name);
+}
+function tab(name){
+  closeChat();
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===name));
+  if(name==='matches') renderMatches();
+  if(name==='ontdek') renderDeck();
+  if(name==='profiel'){ renderProfileBuilder(); renderRoleSwitch(); }
+  if(name==='plaats') renderPlaatsDomains();
+}
+
+/* ---------- deck ---------- */
+function source(){ return state.role==='medewerker'? state.placed.concat(KLUSSEN) : MENSEN; }
+/* ---------- domeinen, competenties, matchanalyse ---------- */
+function matchPct(op){
+  const pf=state.profile; if(!pf||!pf.hoofd||!op||!op.hoofd) return null;
+  let score=0;
+  if(pf.hoofd===op.hoofd) score+=40;
+  if(op.deel && pf.deel===op.deel) score+=30;
+  const need=op.comp||[];
+  if(need.length){ const have=need.filter(c=>(pf.comps||[]).includes(c)).length; score+=Math.round(30*have/need.length); }
+  return Math.max(0,Math.min(100,score));
+}
+function matchColor(p){ return p>=70?'#1fae8e':(p>=40?'#ec6646':'#8a97a3'); }
+function matchBadge(it){
+  if(state.role!=='medewerker') return '';
+  const p=matchPct(it); if(p==null) return '';
+  return `<div class="matchbadge" style="background:${matchColor(p)}">${p}% match</div>`;
+}
+function esc1(s){ return (s||'').replace(/'/g,"\\'"); }
+function renderProfileBuilder(){
+  const el=document.getElementById('profile-builder'); if(!el) return;
+  if(state.role!=='medewerker'){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='';
+  const pf=state.profile;
+  const hoofdChips=Object.keys(DOMAINS).map(h=>`<span class="dchip ${pf.hoofd===h?'on':''}" onclick="setHoofd('${esc1(h)}')">${h}</span>`).join('');
+  const deels=pf.hoofd?DOMAINS[pf.hoofd]:[];
+  const deelChips=deels.length?deels.map(d=>`<span class="dchip ${pf.deel===d?'on':''}" onclick="setDeel('${esc1(d)}')">${d}</span>`).join(''):'<span class="orgline">Kies eerst een hoofddomein.</span>';
+  const compChips=COMPETENTIES.map(c=>`<span class="dchip ${pf.comps.includes(c)?'on':''}" onclick="toggleComp('${esc1(c)}')">${c}</span>`).join('');
+  el.innerHTML=`<div class="mygroups-card"><h3>Mijn profiel</h3><p class="sub">Kies je hoofddomein, deeldomein en competenties. Dit bepaalt je match met de opdrachten.</p>
+    <div class="plabel">Hoofddomein</div><div class="dchips">${hoofdChips}</div>
+    <div class="plabel">Deeldomein</div><div class="dchips">${deelChips}</div>
+    <div class="plabel">Competenties${pf.comps.length?' ('+pf.comps.length+')':''}</div><div class="dchips">${compChips}</div></div>`;
+}
+function setHoofd(h){ state.profile.hoofd=h; if(!DOMAINS[h].includes(state.profile.deel)) state.profile.deel=''; renderProfileBuilder(); refreshDeck(); updateProfSub(); }
+function setDeel(d){ state.profile.deel=d; renderProfileBuilder(); refreshDeck(); updateProfSub(); }
+function toggleComp(c){ const i=state.profile.comps.indexOf(c); if(i<0) state.profile.comps.push(c); else state.profile.comps.splice(i,1); renderProfileBuilder(); refreshDeck(); }
+function refreshDeck(){ if(state.role==='medewerker') buildDeck(); }
+function updateProfSub(){ const sub=document.getElementById('prof-sub'); if(sub && state.role==='medewerker'){ sub.textContent = state.profile.hoofd? (state.profile.hoofd+(state.profile.deel?' \u00b7 '+state.profile.deel:'')) : 'Medewerker'; } }
+function renderPlaatsDomains(){
+  const el=document.getElementById('plaats-domains'); if(!el) return;
+  const ps=state.plaatsSel;
+  const hoofdChips=Object.keys(DOMAINS).map(h=>`<span class="dchip ${ps.hoofd===h?'on':''}" onclick="setPHoofd('${esc1(h)}')">${h}</span>`).join('');
+  const deels=ps.hoofd?DOMAINS[ps.hoofd]:[];
+  const deelChips=deels.length?deels.map(d=>`<span class="dchip ${ps.deel===d?'on':''}" onclick="setPDeel('${esc1(d)}')">${d}</span>`).join(''):'<span class="orgline">Kies eerst een hoofddomein.</span>';
+  const compChips=COMPETENTIES.map(c=>`<span class="dchip ${ps.comps.includes(c)?'on':''}" onclick="togglePComp('${esc1(c)}')">${c}</span>`).join('');
+  el.innerHTML=`<div class="plabel">Hoofddomein</div><div class="dchips">${hoofdChips}</div>
+    <div class="plabel">Deeldomein</div><div class="dchips">${deelChips}</div>
+    <div class="plabel">Gevraagde competenties${ps.comps.length?' ('+ps.comps.length+')':''}</div><div class="dchips">${compChips}</div>`;
+}
+function setPHoofd(h){ state.plaatsSel.hoofd=h; if(!DOMAINS[h].includes(state.plaatsSel.deel)) state.plaatsSel.deel=''; renderPlaatsDomains(); }
+function setPDeel(d){ state.plaatsSel.deel=d; renderPlaatsDomains(); }
+function togglePComp(c){ const i=state.plaatsSel.comps.indexOf(c); if(i<0) state.plaatsSel.comps.push(c); else state.plaatsSel.comps.splice(i,1); renderPlaatsDomains(); }
+function buildDeck(){
+  let d=source().slice();
+  if(state.role==='medewerker' && state.profile && state.profile.hoofd){
+    d.sort((a,b)=>(matchPct(b)||0)-(matchPct(a)||0));
+  }
+  state.deck=d; state.idx=0; renderDeck();
+}
+function renderDeck(){
+  const deck=document.getElementById('deck'); deck.innerHTML='';
+  const rem=state.deck.slice(state.idx, state.idx+3).reverse();
+  if(rem.length===0){
+    deck.innerHTML=`<div class="empty"><div class="big">Je bent er doorheen</div><p>${state.role==='medewerker'?'Nieuwe opdrachten verschijnen zodra collega\u2019s ze plaatsen.':'Nieuwe mensen verschijnen zodra ze zich beschikbaar stellen.'} Bekijk je matches.</p></div>`;
+    return;
+  }
+  rem.forEach((it,i)=>{
+    const top=i===rem.length-1, depth=rem.length-1-i;
+    const card=document.createElement('div'); card.className='card';
+    card.style.transform=`scale(${1-depth*0.04}) translateY(${depth*10}px)`; card.style.zIndex=i;
+    const av = it.av? `<div class="badge-av" style="background:${it.col}">${it.av}</div>`:'';
+    card.innerHTML=`
+      <div class="cover">${cityCover(it)}${av}${matchBadge(it)}</div>
+      <div class="body">
+        <h2>${it.t}</h2>
+        <p class="place">${it.plaats}</p>
+        <p class="inzet">${it.inzet}${it.team? ' · '+it.team:''}</p>
+        <p class="desc">${it.d}</p>
+        <p class="ask">Gevraagd</p>
+        <div class="skills">${it.s.map(s=>`<span class="skill">${s}</span>`).join('')}</div>
+      </div>
+      <button class="details-btn" onclick="openSheet(${state.idx + (rem.length-1-i)})">Bekijk details</button>
+      <div class="stamp like">Interesse</div>
+      <div class="stamp nope">Niet nu</div>`;
+    deck.appendChild(card);
+    if(top) attachDrag(card);
+  });
+}
+
+/* ---------- drag ---------- */
+function attachDrag(card){
+  let sx=0,dx=0,dy=0,active=false;
+  const like=card.querySelector('.stamp.like'), nope=card.querySelector('.stamp.nope');
+  const down=e=>{ if(e.target.closest('.details-btn'))return; active=true; sx=e.clientX; card.style.transition='none'; card.setPointerCapture&&card.setPointerCapture(e.pointerId); };
+  const move=e=>{ if(!active)return; dx=e.clientX-sx; card.style.transform=`translate(${dx}px,${dx*0.04}px) rotate(${dx*0.05}deg)`; const r=Math.min(Math.abs(dx)/110,1); like.style.opacity=dx>0?r:0; nope.style.opacity=dx<0?r:0; };
+  const up=()=>{ if(!active)return; active=false; card.style.transition='transform .3s ease, opacity .3s ease'; if(Math.abs(dx)>105) finishSwipe(card, dx>0?'right':'left'); else {card.style.transform=''; like.style.opacity=0; nope.style.opacity=0;} dx=0; };
+  card.addEventListener('pointerdown',down);
+  window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+  card._clean=()=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); };
+}
+function swipe(dir){
+  const card=document.querySelector('#deck .card:last-child'); if(!card)return;
+  const st=card.querySelector(dir==='right'?'.stamp.like':'.stamp.nope'); if(st)st.style.opacity=1;
+  card.style.transition='transform .3s ease, opacity .3s ease'; finishSwipe(card,dir);
+}
+function finishSwipe(card,dir){
+  if(card._clean)card._clean();
+  const off=dir==='right'?620:-620;
+  card.style.transform=`translate(${off}px,-30px) rotate(${dir==='right'?24:-24}deg)`; card.style.opacity=0;
+  const it=state.deck[state.idx]; state.idx++;
+  setTimeout(renderDeck,230);
+  if(dir==='right') likeIt(it);
+}
+
+/* ---------- match logic ---------- */
+function likeIt(it){
+  state.int++; document.getElementById('s-int').textContent=state.int;
+  const mutual=Math.random()<0.6;
+  state.matches.push({it, mutual, role:state.role});
+  document.getElementById('s-mat').textContent=state.matches.filter(m=>m.mutual).length;
+  updateBadge();
+  if(mutual) showMatch(it);
+  else toast('Interesse verstuurd');
+}
+function showMatch(it){
+  const med=state.role==='medewerker';
+  document.getElementById('match-sub').textContent = med
+    ? `Jij en de opdracht "${it.t}" bij ${it.plaats} passen bij elkaar. Plan een kennismaking.`
+    : `${it.t} heeft ook interesse in jouw opdracht. Plan een kennismaking.`;
+  document.getElementById('match').classList.add('show');
+  confettiBurst();
+}
+function confettiBurst(){
+  const cv=document.getElementById('confetti'); if(!cv) return;
+  const host=document.getElementById('match');
+  const w=cv.width=host.clientWidth||390, h=cv.height=host.clientHeight||760;
+  cv.style.display='block';
+  const ctx=cv.getContext('2d');
+  const colors=['#46c8ca','#3b2bb5','#ec6646','#ffd23f','#53d3d8','#e5402a'];
+  const N=150, parts=[];
+  for(let i=0;i<N;i++){
+    const ang=(-Math.PI/2)+(Math.random()-0.5)*2.2, spd=5+Math.random()*9;
+    parts.push({x:w/2+(Math.random()-0.5)*40, y:h*0.40,
+      vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
+      g:0.18+Math.random()*0.08, size:5+Math.random()*7,
+      rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.4,
+      color:colors[i%colors.length], shape:Math.random()<0.5?'rect':'circ', life:0});
+  }
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(2.5,(now-last)/16.67); last=now;
+    ctx.clearRect(0,0,w,h); let alive=false;
+    for(const p of parts){
+      p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; p.life+=dt; p.vx*=0.995;
+      if(p.y<h+24){ alive=true;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color;
+        ctx.globalAlpha=Math.max(0,1-(p.life/240));
+        if(p.shape==='rect') ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.62);
+        else { ctx.beginPath(); ctx.arc(0,0,p.size/2,0,6.28); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+    if(alive && cv.style.display!=='none') requestAnimationFrame(frame);
+    else { ctx.clearRect(0,0,w,h); cv.style.display='none'; }
+  }
+  requestAnimationFrame(frame);
+}
+function closeMatch(open){ const cv=document.getElementById('confetti'); if(cv) cv.style.display='none'; document.getElementById('match').classList.remove('show'); if(open) tab('matches'); }
+function updateBadge(){ const n=state.matches.filter(m=>m.mutual).length, b=document.getElementById('badge'); if(n>0){b.style.display='grid'; b.textContent=n;} else b.style.display='none'; }
+
+/* ---------- matches ---------- */
+function renderMatches(){
+  const wrap=document.getElementById('matchlist');
+  if(state.matches.length===0){ wrap.innerHTML=`<div style="text-align:center;color:var(--muted);padding:50px 20px"><div class="wordmark" style="font-size:18px;color:var(--ink);margin-bottom:6px;letter-spacing:0">Nog geen matches</div><p style="font-size:13.5px;line-height:1.5">Swipe naar rechts op wat bij je past. Bij wederzijdse interesse verschijnt hier je match.</p></div>`; return; }
+  wrap.innerHTML=state.matches.map((m,i)=>({m,i})).reverse().map(({m,i})=>{
+    const it=m.it, col=it.col||'#3b2bb5', ini=it.av||it.t[0];
+    const click = m.mutual ? `class="mitem clickable" onclick="openChat(${i})"` : `class="mitem pending"`;
+    const right = m.mutual ? `<span class="tagm">Match</span><span class="chatico">💬</span>` : `<span class="tagm">Verstuurd</span>`;
+    return `<div ${click}>
+      <div class="av" style="background:${col}">${ini}</div>
+      <div style="flex:1"><h4>${it.t}</h4><p>${it.plaats}</p></div>
+      ${right}</div>`;
+  }).join('');
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function chatOpener(m){
+  return state.role==='manager'
+    ? 'Hoi! Wat leuk, we hebben een match op je opdracht. Ik ben benieuwd naar je verhaal. Vertel eens, wat trekt je hierin aan?'
+    : 'Hoi! Fijn dat we matchen. Ik vertel je graag meer over de opdracht. Waar ben je vooral benieuwd naar?';
+}
+function chatReply(){
+  const r=['Klinkt goed, ik stuur je een paar momenten door.','Top, ik kijk ernaar uit.','Leuk, zullen we volgende week even bellen?','Helder, dank je. Wat zou jou schikken qua tijd?','Mooi, dan plannen we een kennismaking. Heb je donderdag tijd?'];
+  return r[Math.floor(Math.random()*r.length)];
+}
+async function aiReply(m){
+  try{
+    const opener=(m.chat[0]&&m.chat[0].from==='them')?m.chat[0].text:'';
+    const convo=m.chat.slice(opener?1:0);
+    const messages=convo.map(c=>({role:c.from==='me'?'user':'assistant', content:c.text}));
+    if(!messages.length || messages[0].role!=='user') return chatReply();
+    const other = state.role==='manager'
+      ? 'een medewerker, een professional bij een Nederlandse gemeente, die geinteresseerd is in de opdracht die de ander heeft uitgezet'
+      : 'de manager bij een Nederlandse gemeente die de opdracht heeft uitgezet en op zoek is naar de juiste persoon';
+    const system = `Je bent ${other}. Je chat in de interne mobiliteitsapp SwaAIp met iemand met wie je net een match hebt op de opdracht "${m.it.t}" bij ${m.it.plaats}. Je opende het gesprek met: "${opener}". Reageer als een echt mens in een chat: natuurlijk, warm, kort (1 tot 3 zinnen), informeel Nederlands, met af en toe een vraag terug. Je wil elkaar leren kennen en samen een kennismaking plannen. Schrijf in spreektaal en blijf in je rol. Gebruik geen gedachtestreepjes of koppeltekens, gebruik komma's of punten.`;
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,system,messages})});
+    if(!res.ok) return chatReply();
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    return text||chatReply();
+  }catch(e){ return chatReply(); }
+}
+function openChat(i){
+  const m=state.matches[i]; if(!m||!m.mutual) return;
+  state.chatIdx=i;
+  if(!m.chat) m.chat=[{from:'them', text:chatOpener(m)}];
+  document.getElementById('chat-av').textContent=m.it.av||m.it.t[0];
+  document.getElementById('chat-av').style.background=m.it.col||'#3b2bb5';
+  document.getElementById('chat-name').textContent=m.it.t;
+  document.getElementById('chat-sub').textContent=(state.role==='manager'?'Reageerde op je opdracht':'Jouw match')+' · '+m.it.plaats;
+  renderChat();
+  document.getElementById('chat-screen').classList.add('show');
+  setTimeout(()=>document.getElementById('chat-text').focus(),50);
+}
+function renderChat(){
+  const m=state.matches[state.chatIdx]; if(!m) return;
+  document.getElementById('chat-msgs').innerHTML=m.chat.map(c=>`<div class="bubble-${c.from==='me'?'me':'them'}">${escapeHtml(c.text)}</div>`).join('');
+  const el=document.getElementById('chat-msgs'); el.scrollTop=el.scrollHeight;
+}
+function showTyping(){
+  const el=document.getElementById('chat-msgs'); if(document.getElementById('typing')) return;
+  const d=document.createElement('div'); d.className='bubble-them'; d.id='typing'; d.style.opacity='.7'; d.textContent='aan het typen…';
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+function hideTyping(){ const t=document.getElementById('typing'); if(t) t.remove(); }
+async function sendMsg(){
+  const inp=document.getElementById('chat-text'); const t=(inp.value||'').trim(); if(!t) return;
+  const m=state.matches[state.chatIdx]; m.chat.push({from:'me', text:t}); inp.value=''; renderChat();
+  showTyping();
+  const reply=await aiReply(m);
+  hideTyping();
+  m.chat.push({from:'them', text:reply});
+  if(document.getElementById('chat-screen').classList.contains('show')) renderChat();
+}
+function closeChat(){ document.getElementById('chat-screen').classList.remove('show'); }
+
+/* ---------- detail sheet ---------- */
+function openSheet(i){
+  const it=state.deck[i]; if(!it)return;
+  const med=state.role==='medewerker';
+  document.getElementById('sheet-body').innerHTML=`
+    <div class="grab"></div>
+    <h2>${it.t}</h2>
+    <p class="place">${it.plaats}</p>
+    <p class="inzet">${it.team||''}</p>
+    <div class="row">
+      <div class="stat"><div class="l">Inzet</div><div class="v">${it.inzet.split(',')[0]}</div></div>
+      <div class="stat"><div class="l">${med?'Periode':'Beschikbaar'}</div><div class="v">${(it.inzet.split(',')[1]||'In overleg').trim()}</div></div>
+    </div>
+    <p class="ask" style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:0 0 7px">${med?'Over de opdracht':'Over deze persoon'}</p>
+    <p class="full">${it.d}</p>
+    <p class="ask" style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:0 0 8px">${med?'Gevraagd':'Sterk in'}</p>
+    <div class="skills">${it.s.map(s=>`<span class="skill">${s}</span>`).join('')}</div>
+    ${med?matchAnalysisHtml(it):''}
+    <div style="height:18px"></div>
+    <button class="btn btn-primary" onclick="sheetLike()">Toon interesse</button>
+    <button class="btn" style="background:var(--mist);color:var(--muted);margin-top:8px" onclick="closeSheet()">Sluiten</button>`;
+  document.getElementById('sheet')._for=it;
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){ document.getElementById('sheet').classList.remove('show'); }
+function matchAnalysisHtml(it){
+  const pf=state.profile;
+  if(!pf||!pf.hoofd){ return `<div style="margin-top:16px;padding:13px;background:var(--mist);border-radius:14px"><p style="margin:0;font-size:13px;color:var(--muted)">Vul je profiel in bij Profiel om je matchpercentage te zien.</p></div>`; }
+  const p=matchPct(it), col=matchColor(p);
+  const need=it.comp||[], have=need.filter(c=>pf.comps.includes(c));
+  const row=(ok,label)=>`<div class="mb-row"><span class="mb-dot" style="background:${ok?'#1fae8e':'#c8d0d6'}">${ok?'\u2713':'\u00d7'}</span><span>${label}</span></div>`;
+  return `<div style="margin-top:18px;padding:15px;background:var(--mist);border-radius:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <p class="ask" style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:0">Matchanalyse</p>
+      <div style="font-family:'Fredoka';font-weight:700;font-size:22px;color:${col}">${p}%</div>
+    </div>
+    ${row(pf.hoofd===it.hoofd, 'Hoofddomein: '+(it.hoofd||'-'))}
+    ${row(!!it.deel&&pf.deel===it.deel, 'Deeldomein: '+(it.deel||'-'))}
+    ${row(have.length===need.length&&need.length>0, 'Competenties: '+have.length+' van '+need.length)}
+    ${need.length?`<div class="dchips" style="margin-top:8px">${need.map(c=>`<span class="dchip ${pf.comps.includes(c)?'on':''}" style="cursor:default">${c}</span>`).join('')}</div>`:''}
+  </div>`;
+}
+function sheetLike(){
+  const it=document.getElementById('sheet')._for; closeSheet();
+  const card=document.querySelector('#deck .card:last-child');
+  if(card){ const st=card.querySelector('.stamp.like'); if(st)st.style.opacity=1; card.style.transition='transform .3s ease,opacity .3s ease'; finishSwipe(card,'right'); }
+  else likeIt(it);
+}
+
+/* ---------- toast ---------- */
+let tt; function toast(m){ const e=document.getElementById('toast'); e.textContent=m; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),2000); }
+/* ---------- plaats een opdracht + notificatie ---------- */
+function val(id){ return document.getElementById(id).value.trim(); }
+function channelText(m,e){ const p=[]; if(m)p.push(m); if(e)p.push(e); return p.join(' en '); }
+function placeKlus(){
+  const t=val('f-title')||'Nieuwe opdracht', pl=val('f-plaats')||state.code, inz=val('f-inzet')||'In overleg, periode in overleg', d=val('f-desc')||'Omschrijving volgt.';
+  const mail=val('f-mail'), mobiel=val('f-mobiel');
+  const ps=state.plaatsSel;
+  const hues=['#3b2bb5,#6a5cf0','#2ba6a4,#49c8ca','#ec6646,#f59a6a'];
+  const tags = ps.comps.length? ps.comps.slice(0,3) : ['Nader te bepalen'];
+  const klus={t, plaats:pl, inzet:inz, team:'Jouw groep', hue:hues[Math.floor(Math.random()*3)], d, s:tags, hoofd:ps.hoofd, deel:ps.deel, comp:ps.comps.slice(), mail, mobiel};
+  state.placed.unshift(klus); state.lastPlaced=klus;
+  ['f-title','f-plaats','f-inzet','f-desc','f-mail','f-mobiel'].forEach(id=>document.getElementById(id).value='');
+  state.plaatsSel={hoofd:'',deel:'',comps:[]}; renderPlaatsDomains();
+  toast(mail? 'Opdracht geplaatst. Je krijgt mail op '+mail : 'Opdracht geplaatst in je groep');
+  if(state.role==='medewerker') buildDeck();
+  if(mail) setTimeout(()=>simInterest(klus), 2600);
+  tab('ontdek');
+}
+function simInterest(klus){
+  const names=['Sanne','Joost','Iris','Felix','Tessa','Maryse'];
+  const n=names[Math.floor(Math.random()*names.length)];
+  state.matches.push({it:{t:klus.t, plaats:klus.plaats, av:n[0], col:'#3b2bb5'}, mutual:true, role:'manager'});
+  document.getElementById('s-mat').textContent=state.matches.filter(m=>m.mutual).length;
+  updateBadge();
+  notify(n, klus, klus.mail);
+}
+function notify(name, klus, mail){
+  const count=state.matches.filter(m=>m.mutual).length;
+  const el=document.getElementById('notif');
+  el.innerHTML=`<div class="ni"><div class="hrt">\u{1F49C}</div><div style="flex:1"><div class="nt">${name} reageerde op jouw opdracht</div><div class="ns">"${klus.t}" \u00b7 ${count} ${count===1?'match':'matches'} bij Mijn matches${mail? '. Mail naar '+mail:''}</div></div></div>`;
+  el.classList.add('show'); el.onclick=()=>{ el.classList.remove('show'); tab('matches'); };
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'), 5500);
+}
+
+/* ---------- groepscode generator ---------- */
+function randCode(name){
+  const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // geen 0/O/1/I/L
+  const pre=(name.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))||'ELYZ';
+  let code;
+  do{ let r=''; for(let i=0;i<4;i++) r+=chars[Math.floor(Math.random()*chars.length)]; code=pre+'-'+r; }
+  while(state.groups.some(g=>g.code===code));
+  return code;
+}
+function roleLabel(r){ return r==='manager'?'manager':'kandidaat'; }
+function openGen(role){
+  state.genRole=role; state.genOrgs=[]; state.genEmails=[];
+  document.getElementById('gen-title').textContent = role==='manager' ? 'Koppel managers aan groepscode' : 'Koppel medewerkers aan groepscode';
+  document.getElementById('gen-emaillabel').textContent = role==='manager' ? 'E-mailadressen van managers' : 'E-mailadressen van medewerkers';
+  document.getElementById('g-name').value=''; document.getElementById('g-org').value=''; document.getElementById('g-email').value='';
+  renderOrgChips(); renderEmailChips(); document.getElementById('gen-result').innerHTML='';
+  go('gen');
+}
+function renderOrgChips(){
+  const el=document.getElementById('org-chips'); if(!el) return;
+  el.innerHTML = state.genOrgs.map((o,i)=>`<span class="orgchip">${o}<button onclick="removeOrg(${i})" aria-label="verwijder">\u00d7</button></span>`).join('');
+}
+function addOrg(){
+  const inp=document.getElementById('g-org'); const v=(inp.value||'').trim(); if(!v) return;
+  if(state.genOrgs.some(o=>o.toLowerCase()===v.toLowerCase())){ inp.value=''; return; }
+  state.genOrgs.push(v); inp.value=''; renderOrgChips(); inp.focus();
+}
+function removeOrg(i){ state.genOrgs.splice(i,1); renderOrgChips(); }
+function renderEmailChips(){
+  const el=document.getElementById('email-chips'); if(!el) return;
+  el.innerHTML = state.genEmails.map((o,i)=>`<span class="orgchip">${o}<button onclick="removeEmail(${i})" aria-label="verwijder">\u00d7</button></span>`).join('');
+}
+function addEmail(){
+  const inp=document.getElementById('g-email'); const v=(inp.value||'').trim(); if(!v) return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast('Vul een geldig e-mailadres in'); return; }
+  if(state.genEmails.some(o=>o.toLowerCase()===v.toLowerCase())){ inp.value=''; return; }
+  state.genEmails.push(v); inp.value=''; renderEmailChips(); inp.focus();
+}
+function removeEmail(i){ state.genEmails.splice(i,1); renderEmailChips(); }
+function createGroup(){
+  const name=val('g-name'); if(!name){ toast('Geef de groep een naam'); return; }
+  const pe=(document.getElementById('g-email').value||'').trim();
+  if(pe && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pe) && !state.genEmails.some(e=>e.toLowerCase()===pe.toLowerCase())){ state.genEmails.push(pe); document.getElementById('g-email').value=''; }
+  const po=(document.getElementById('g-org').value||'').trim();
+  if(po && !state.genOrgs.some(o=>o.toLowerCase()===po.toLowerCase())){ state.genOrgs.push(po); document.getElementById('g-org').value=''; }
+  const listKey = state.genRole==='manager' ? 'managers' : 'medewerkers';
+  const orgs=state.genOrgs.slice(), emails=state.genEmails.slice();
+  let g=state.groups.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  let nieuw=false;
+  if(!g){ g={name, code:randCode(name), orgs:[], medewerkers:[], managers:[]}; state.groups.unshift(g); nieuw=true; }
+  orgs.forEach(o=>{ if(!g.orgs.some(x=>x.toLowerCase()===o.toLowerCase())) g.orgs.push(o); });
+  emails.forEach(em=>{ if(!g[listKey].some(x=>x.toLowerCase()===em.toLowerCase())) g[listKey].push(em); });
+  const code=g.code;
+  document.getElementById('g-name').value=''; state.genOrgs=[]; state.genEmails=[]; renderOrgChips(); renderEmailChips();
+  const who = state.genRole==='manager'?'managers':'medewerkers';
+  const orgline = g.orgs.length? `<div class="orgline" style="text-align:center;margin:8px 2px 0">Organisaties: ${g.orgs.join(', ')}</div>`:'';
+  const cnt = `<div class="orgline" style="text-align:center;margin:3px 2px 0">${g.medewerkers.length} medewerkers \u00b7 ${g.managers.length} managers gekoppeld</div>`;
+  const sub = nieuw? 'Nieuwe code voor de hele groep' : 'Bestaande groepscode, gedeeld door medewerkers en managers';
+  document.getElementById('gen-result').innerHTML=
+    `<div class="codebox"><div class="lbl">${sub}</div><div class="code">${code}</div></div>${orgline}${cnt}
+     <div class="row2" style="margin-top:10px"><button class="mini-btn" style="flex:1" onclick="copyText('${code}','Code gekopieerd')">Kopieer code</button>
+     <button class="mini-btn" style="flex:1" onclick="copyInvite('${esc(name)}','${code}','${state.genRole}')">Kopieer uitnodiging</button></div>
+     <button class="btn btn-primary" style="margin-top:8px" onclick="sendGmail('${esc(name)}','${code}','${state.genRole}')">Verstuur via Gmail naar ${who}</button>`;
+  renderGroups();
+  toast('Code gekoppeld aan '+who+' van '+name);
+}
+function renderGroups(){
+  document.getElementById('grp-list').innerHTML = state.groups.map(g=>{
+    const orgline = g.orgs&&g.orgs.length? `<div class="orgline">${g.orgs.join(', ')}</div>`:'<div class="orgline">Nog geen organisaties</div>';
+    const cnt = `<div class="orgline">${(g.medewerkers||[]).length} medewerkers \u00b7 ${(g.managers||[]).length} managers</div>`;
+    return `<div class="grp-item">
+     <div style="flex:1;cursor:pointer" onclick="openGroupEdit('${g.code}')"><div class="gc">${g.code} <span style="font-size:10px;color:#fff;background:var(--indigo);padding:2px 7px;border-radius:999px;font-family:'Inter';letter-spacing:0">groepscode</span></div><div class="gn">${g.name}</div>${orgline}${cnt}</div>
+     <button class="mini-btn" onclick="openGroupEdit('${g.code}')">Bewerk</button></div>`;
+  }).join('');
+}
+function openGroupEdit(code){
+  const g=state.groups.find(x=>x.code===code); if(!g){ go('beheer'); return; }
+  state.editCode=code;
+  document.getElementById('ge-name').textContent=g.name;
+  document.getElementById('ge-code').textContent='Gedeelde groepscode: '+g.code;
+  document.getElementById('ge-org').value='';
+  const del=document.getElementById('ge-del'); del.dataset.armed='0'; del.textContent='Verwijder hele groep';
+  renderGroupEdit();
+  go('groupedit');
+}
+function renderGroupEdit(){
+  const g=state.groups.find(x=>x.code===state.editCode); if(!g) return;
+  const chips=document.getElementById('ge-orgchips');
+  chips.innerHTML=(g.orgs||[]).length
+    ? (g.orgs.map((o,i)=>`<span class="orgchip">${o}<button onclick="removeGroupOrg(${i})" aria-label="verwijder">\u00d7</button></span>`).join(''))
+    : '<span class="orgline">Nog geen organisaties gekoppeld.</span>';
+  document.getElementById('ge-counts').textContent=`${(g.medewerkers||[]).length} medewerkers \u00b7 ${(g.managers||[]).length} managers gekoppeld`;
+}
+function addGroupOrg(){
+  const g=state.groups.find(x=>x.code===state.editCode); if(!g) return;
+  const inp=document.getElementById('ge-org'); const v=(inp.value||'').trim(); if(!v) return;
+  if(!g.orgs) g.orgs=[];
+  if(g.orgs.some(o=>o.toLowerCase()===v.toLowerCase())){ inp.value=''; return; }
+  g.orgs.push(v); inp.value=''; renderGroupEdit(); renderGroups(); inp.focus(); toast('Organisatie toegevoegd');
+}
+function removeGroupOrg(i){
+  const g=state.groups.find(x=>x.code===state.editCode); if(!g) return;
+  g.orgs.splice(i,1); renderGroupEdit(); renderGroups();
+}
+function sendGmailEdit(role){ const g=state.groups.find(x=>x.code===state.editCode); if(g) sendGmail(g.name, g.code, role); }
+function deleteGroup(){
+  const g=state.groups.find(x=>x.code===state.editCode); if(!g) return;
+  const btn=document.getElementById('ge-del');
+  if(btn.dataset.armed!=='1'){ btn.dataset.armed='1'; btn.textContent='Tik nogmaals om '+g.name+' te verwijderen'; setTimeout(()=>{ if(btn&&btn.dataset.armed==='1'){ btn.dataset.armed='0'; btn.textContent='Verwijder hele groep'; } },4000); return; }
+  state.groups=state.groups.filter(x=>x.code!==state.editCode);
+  renderGroups(); go('beheer'); toast('Groep verwijderd');
+}
+function inviteText(name,code,role){
+  const g=state.groups.find(x=>x.code===code);
+  const orgs = g&&g.orgs&&g.orgs.length? `\nOrganisaties in deze groep: ${g.orgs.join(', ')}.`:'';
+  const r = role==='manager'?'manager (je plaatst opdrachten en zoekt mensen)':'medewerker (je swipet door opdrachten)';
+  return `Je bent uitgenodigd voor de groep "${name}" op SwaAIp.${orgs}\n\nOpen de SwaAIp app en vul deze groepscode in: ${code}\nKies bij het binnenkomen dat je ${r} bent.\n\nVragen? robin@elyzeapp.nl`;
+}
+function copyInvite(name,code,role){ copyText(inviteText(name,code,role),'Uitnodiging gekopieerd'); }
+function sendGmail(name,code,role){
+  const g=state.groups.find(x=>x.code===code);
+  const list = role==='manager' ? (g&&g.managers||[]) : (g&&g.medewerkers||[]);
+  if(!list.length){ toast('Geen '+(role==='manager'?'managers':'medewerkers')+' gekoppeld aan deze groep'); }
+  const emails=list.join(',');
+  const subject=`Je groepscode voor SwaAIp: ${code}`;
+  const body=inviteText(name,code,role);
+  const url=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(url,'_blank');
+  if(list.length) toast('Gmail geopend, To ingevuld met '+list.length+' adres(sen)');
+}
+function copyText(txt,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>toast(msg)).catch(()=>fallbackCopy(txt,msg)); }
+  else fallbackCopy(txt,msg);
+}
+function fallbackCopy(txt,msg){
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity=0; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(msg); }catch(e){ toast('Selecteer en kopieer handmatig'); }
+  document.body.removeChild(ta);
+}
+function esc(s){ return s.replace(/'/g,"\\'"); }
+/* ---------- profielfoto ---------- */
+function setPhoto(e){
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ state.photo=r.result; applyPhoto(); toast('Foto toegevoegd'); }; r.readAsDataURL(f);
+}
+function applyPhoto(){
+  const pav=document.getElementById('pav'), letter=document.getElementById('pav-letter');
+  if(!pav) return;
+  if(state.photo){ pav.style.backgroundImage='url('+state.photo+')'; letter.style.display='none'; }
+  else { pav.style.backgroundImage='none'; letter.style.display=''; }
+}
+renderGroups();
+checkCode();
+const VERSION='B28 · 22 jun 2026';
+document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
+</script>
+</body>
+</html>
